@@ -151,10 +151,10 @@ h3 { font-size: 20px; letter-spacing: -.03em; font-weight: 500; line-height: 1.4
 .tags span { font-family: var(--mono); font-size: 9px; line-height: 1.5; color: var(--tag-ink); padding: 4px 7px; border: 1px solid var(--tag-rule); border-radius: 3px; }
 .role-description .tags { margin-top: 16px; }
 .projects { padding-bottom: 84px; }
-.project-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
-.project-card { min-width: 0; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; background: var(--card); transition: border-color .2s, box-shadow .2s; }
+.project-grid { display: grid; grid-template-columns: 1fr; gap: 28px; }
+.project-card { min-width: 0; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; background: var(--card); transition: border-color .2s, box-shadow .2s; display: grid; grid-template-columns: 1fr 1fr; }
 .project-card:hover { border-color: var(--card-hover); box-shadow: 0 8px 24px var(--card-shadow); }
-.project-art { height: 222px; position: relative; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--rule); overflow: hidden; background-size: 18px 18px; }
+.project-art { position: relative; display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--rule); overflow: hidden; background-size: 18px 18px; min-height: 300px; }
 .scheduler-art { background-color: var(--art1-bg); background-image: radial-gradient(var(--art1-dot) .7px, transparent .7px); }
 .pipeline-art { background-color: var(--art2-bg); background-image: radial-gradient(var(--art2-dot) .7px, transparent .7px); }
 .diagram-label, .diagram-footer { position: absolute; left: 22px; font-family: var(--mono); font-size: 9px; color: var(--diagram-ink); letter-spacing: .025em; }
@@ -183,7 +183,12 @@ h3 { font-size: 20px; letter-spacing: -.03em; font-weight: 500; line-height: 1.4
 .project-body h3 { font-family: var(--serif); font-size: 28px; font-weight: 400; }
 .project-body h3 a { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .project-body h3 span { font: 20px sans-serif; color: var(--muted); }
-.project-body > p:not(.project-type) { color: var(--muted); font-size: 13px; line-height: 1.8; margin-top: 12px; min-height: 94px; }
+.project-body > p:not(.project-type) { color: var(--muted); font-size: 13px; line-height: 1.8; margin-top: 12px; }
+.stats { list-style: none; display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 20px 0 0; padding: 18px 0 0; border-top: 1px dashed var(--rule); }
+.stats li { display: flex; flex-direction: column; gap: 3px; }
+.stat-num { font-family: var(--mono); font-weight: 500; font-size: 24px; letter-spacing: -.02em; color: var(--ink); line-height: 1; }
+.stat-num em { font-style: normal; font-size: 14px; color: var(--muted); }
+.stat-label { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: .02em; }
 .project-bottom { border-top: 1px solid var(--rule); padding-top: 17px; margin-top: 22px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .project-bottom .tags { gap: 10px; }
 .project-bottom .tags span { border: 0; padding: 0; }
@@ -213,6 +218,8 @@ h3 { font-size: 20px; letter-spacing: -.03em; font-weight: 500; line-height: 1.4
   .site-shell { padding-inline: 36px; }
   .experience-row { grid-template-columns: 145px 1fr; gap: 15px 28px; }
   .role-description { grid-column: 2; }
+  .project-card { display: block; }
+  .project-art { border-right: 0; border-bottom: 1px solid var(--rule); height: 210px; min-height: 0; }
   .project-body { padding-inline: 20px; }
   .project-body h3 { font-size: 24px; }
   .diagram-node { padding-inline: 7px; font-size: 8px; }
