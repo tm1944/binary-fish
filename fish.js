@@ -1,16 +1,17 @@
 /* The original recorded clownfish, swimming exactly as recorded.
-   Each pass plays the source motion 1:1 on a fixed stage, then explodes
-   into binary particles and reconstructs in the same spot before swimming
-   again. Light markings (the clownfish white stripes and pale belly) render
-   as paper-colored glyphs knocked out of the violet body. Only translation
-   and uniform scaling affect the source fish. */
+   The clip loops on a calculated joint: frames 92 and 278 match in place,
+   pose, and travel direction (matte IoU 0.85), so the hard cut reads as
+   continuous swimming. Light markings (the clownfish white stripes and pale
+   belly) render as paper-colored glyphs knocked out of the violet body.
+   Only translation and uniform scaling affect the source fish. */
 (() => {
   'use strict';
   const data = window.BinaryFishData;
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const scriptURL = document.currentScript ? document.currentScript.src : location.href;
   const videoURL = new URL('assets/fish-luma-mask.mp4', scriptURL).href;
-  const EXPLODE_DUR = 0.9, FORM_DUR = 1.1;
+  // Calculated seamless loop joint (see VERIFICATION.md for the method).
+  const LOOP_START = 92, LOOP_END = 278;
 
   class BinaryFish {
     constructor(canvas, options = {}) {
@@ -28,9 +29,6 @@
       this.generation = this.passCount = this.bitTime = this.mediaTime = this.poseRevision = 0;
       this.decodedTime = null;
       this.video = this.callback = this.lastClock = this.videoFrame = this.cancelSeek = null;
-      this.effect = null;
-      this.fxClock = 0;
-      this.burstGlyphs = this.openGlyphs = null;
       this.frameCost = 0;
       this.poster = new Image();
       this.poster.onload = () => { if (!this.disposed && this.mode === 'poster') this.renderCurrent(); };
@@ -83,8 +81,10 @@
     }
 
     // Fixed stage the recorded center maps to. The weave around this point
-    // is the source footage itself, not page travel.
-    stagePoint() { return { x: this.width * .5, y: this.height * .46 }; }
+    // is the source footage itself, not page travel. Nudged right of center
+    // on wide screens so the fish clears the name; small screens keep true
+    // center so the body never clips an edge.
+    stagePoint() { return { x: this.width * (this.width < 1000 ? .5 : .6), y: this.height * .46 }; }
 
     layout(poster = false) {
       const box = (poster && data.posterBounds) || data.scenes[0].bounds;
@@ -140,39 +140,17 @@
       const l = this.layout(poster), ctx = this.context;
       ctx.font = `500 ${this.fontSize}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      // Burst/form particle transform, in source units so it scales with the
-      // fish. Each glyph flies radially around the captured burst center on
-      // a deterministic per-seed ray: out and fading for the explosion, back
-      // in along the same ray while fading up for the reconstruction. Poster
-      // and the parity harness (effect null) paint untouched.
-      const fx = !poster && this.effect;
       let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
       for (const p of glyphs) {
-        let gx = p.targetX, gy = p.targetY, ga = p.opacity;
-        if (fx) {
-          const u = Math.imul(p.seed ^ 0x9E3779B9, 2654435761) >>> 0;
-          let ux = gx - fx.cx, uy = gy - fx.cy;
-          const vl = Math.hypot(ux, uy);
-          if (vl > 1) { ux /= vl; uy /= vl; }
-          else { const a0 = (u / 4294967296) * Math.PI * 2; ux = Math.cos(a0); uy = Math.sin(a0); }
-          const dist = 60 + 120 * (((u >>> 11) % 1000) / 1000);
-          if (fx.kind === 'burst') {
-            const e = 1 - Math.pow(1 - fx.p, 3);
-            gx += ux * dist * e; gy += uy * dist * e; ga *= Math.pow(1 - fx.p, 1.3);
-          } else {
-            const q = fx.p < .5 ? 4 * fx.p * fx.p * fx.p : 1 - Math.pow(-2 * fx.p + 2, 3) / 2;
-            gx += ux * dist * (1 - q); gy += uy * dist * (1 - q); ga *= Math.min(1, fx.p * 2.5);
-          }
-        }
-        if (ga < .04) continue;
+        if (p.opacity < .04) continue;
         // Markings knock out to paper; body stays violet. One fillStyle per
         // glyph keeps pixel output identical to the parity reference.
         ctx.fillStyle = p.stripe ? this.options.stripeColor : this.options.color;
-        const x = l.originX+(gx-l.x0)*l.scale, y = l.originY+(gy-l.y0)*l.scale;
+        const x = l.originX+(p.targetX-l.x0)*l.scale, y = l.originY+(p.targetY-l.y0)*l.scale;
         const tick = Math.floor((poster?0:this.bitTime)*(1.6+p.seed%2*.4)+p.seed%97/97);
         let hash = (p.seed^Math.imul(tick+1,1274126177))>>>0;
         hash = Math.imul(hash^hash>>>13,1274126177);
-        ctx.globalAlpha = ga;
+        ctx.globalAlpha = p.opacity;
         ctx.fillText(((hash^hash>>>16)&1)?'1':'0',x,y);
         this.drawnGlyphs++;
         if (x+this.cellWidth/2 > 0 && x-this.cellWidth/2 < this.width
@@ -208,11 +186,32 @@
       video.setAttribute('playsinline','');
       this.onVideoError = () => { if (!this.disposed) this.fail(); };
       this.onVideoEnded = () => {
-        if (!this.disposed && this.wantsPlayback && this.phase === 'swimming') this.beginExplode();
+        if (!this.disposed && this.wantsPlayback && this.phase === 'swimming') this.loopSeek();
       };
       video.addEventListener('error',this.onVideoError);
       video.addEventListener('ended',this.onVideoEnded);
-      video.src = videoURL;
+      this.loadVideoSource();
+    }
+
+    // Fetch the whole clip once and play it from a blob URL. Plain static
+    // servers (e.g. `python3 -m http.server`) ignore Range requests, which
+    // leaves the browser with nothing seekable: every seek then snaps back
+    // to zero and the swim stalls on its opening decode. A blob URL needs
+    // no ranges at all, so local preview and range-capable hosting behave
+    // identically. Falls back to a direct src if fetch is unavailable.
+    loadVideoSource() {
+      const video = this.video;
+      if (!video || typeof fetch !== 'function') { if (video) video.src = videoURL; return; }
+      fetch(videoURL).then(response => {
+        if (!response.ok) throw new Error('video fetch ' + response.status);
+        return response.blob();
+      }).then(blob => {
+        if (this.disposed || !this.video) return;
+        this.videoBlobURL = URL.createObjectURL(blob);
+        video.src = this.videoBlobURL;
+      }).catch(() => {
+        if (!this.disposed && this.video) video.src = videoURL;
+      });
     }
 
     acceptFrame(mediaTime) {
@@ -314,58 +313,24 @@
       });
     }
 
-    // Decode frame zero and sample its glyphs to stage the first formation.
-    // Later loops stage theirs by seeking underneath the frozen burst.
-    async openPass() {
+    // Decode the loop start and resume swimming there. Counted loops drive
+    // observer/test pass counts; the initial load is not counted.
+    async openLoop(countIt) {
       const generation = this.generation;
       this.phase = 'loading';
-      const ready = await this.decodeHeldFrame(0);
+      if (countIt) this.passCount++;
+      const ready = await this.decodeHeldFrame(LOOP_START / data.fps);
       if (generation !== this.generation || !this.wantsPlayback || this.disposed) return false;
       if (!ready) { this.fail(); return false; }
       this.mode = 'video';
-      this.openGlyphs = this.sampleGlyphs(this.decodedCanvas);
-      return this.startForm();
+      return this.startSwimming();
     }
 
-    // Freeze the swimming end pose and blow it apart around its own center.
-    // The opening frame decodes underneath while debris is still visible.
-    beginExplode() {
-      if (this.phase !== 'swimming') return;
-      const generation = this.generation;
-      if (this.video) this.video.pause();
-      this.cancelDecode();
-      this.burstGlyphs = (this.glyphCache || []).slice();
-      let cx = 0, cy = 0;
-      for (const g of this.burstGlyphs) { cx += g.targetX; cy += g.targetY; }
-      if (this.burstGlyphs.length) { cx /= this.burstGlyphs.length; cy /= this.burstGlyphs.length; }
-      // The reconstruction gathers around this same center: explode and
-      // reform share one spot.
-      this.fxCX = cx; this.fxCY = cy;
-      this.phase = 'exploding'; this.fxClock = 0;
-      this.openGlyphs = null;
-      this.effect = { kind: 'burst', p: 0, cx: this.fxCX, cy: this.fxCY };
-      this.paintGlyphs(this.burstGlyphs);
-      if (!this.video) return;
-      this.decodeHeldFrame(0).then(ready => {
-        if (generation !== this.generation || !this.wantsPlayback || this.disposed) return;
-        if (!ready) { this.fail(); return; }
-        this.openGlyphs = this.sampleGlyphs(this.decodedCanvas);
-      });
-    }
-
-    // Gather the staged opening glyphs back onto the burst center spot and
-    // resume swimming once fully formed. Counts as a fresh loop for observers.
-    startForm() {
-      if (this.disposed || !this.openGlyphs) return false;
-      let cx = 0, cy = 0;
-      for (const g of this.openGlyphs) { cx += g.targetX; cy += g.targetY; }
-      if (this.openGlyphs.length) { cx /= this.openGlyphs.length; cy /= this.openGlyphs.length; }
-      this.mode = 'video'; this.phase = 'forming'; this.state = 'playing';
-      this.fxClock = 0; this.passCount++;
-      this.fxCX = cx; this.fxCY = cy;
-      this.effect = { kind: 'form', p: 0, cx, cy };
-      this.schedule();
-      return true;
+    // Jump back to the loop start. The joint frames match in place, pose,
+    // and travel direction, so the cut reads as continuous swimming.
+    async loopSeek() {
+      if (this.phase !== 'swimming') return false;
+      return this.openLoop(true);
     }
 
     async startSwimming() {
@@ -392,14 +357,12 @@
       if (!this.video) this.createVideo();
       this.lastClock = null;
       if (this.phase === 'swimming') {
-        if (this.video.ended) this.beginExplode();
-        else return this.startSwimming();
+        if (this.video.ended) return this.loopSeek();
+        return this.startSwimming();
       }
-      // Resume a paused burst/formation mid-flight instead of restarting it.
-      if (this.phase === 'exploding' || this.phase === 'forming') {
-        this.state = 'playing'; this.schedule(); return true;
-      }
-      return this.openPass();
+      // Resume a paused decode with a fresh one; the generation guard
+      // invalidates the stale attempt.
+      return this.openLoop(false);
     }
 
     schedule() {
@@ -411,22 +374,8 @@
         const start = performance.now();
         const dt = this.lastClock === null ? 0 : clamp((now-this.lastClock)/1000,0,.05);
         this.lastClock = now; this.bitTime += dt;
-        if (this.phase === 'exploding') {
-          this.fxClock += dt;
-          const progress = Math.min(this.fxClock / EXPLODE_DUR, 1);
-          this.effect = { kind: 'burst', p: progress, cx: this.fxCX, cy: this.fxCY };
-          this.paintGlyphs(this.burstGlyphs);
-          // The opening frame is already decoding underneath; forming starts
-          // the moment debris is gone AND the new pose is staged.
-          if (progress >= 1 && this.openGlyphs) this.startForm();
-        } else if (this.phase === 'forming') {
-          this.fxClock += dt;
-          const progress = Math.min(this.fxClock / FORM_DUR, 1);
-          this.effect = { kind: 'form', p: progress, cx: this.fxCX, cy: this.fxCY };
-          this.paintGlyphs(this.openGlyphs || []);
-          if (progress >= 1) { this.effect = null; this.startSwimming(); }
-        } else if (this.phase === 'swimming') {
-          if (this.video.ended) { this.beginExplode(); }
+        if (this.phase === 'swimming') {
+          if (this.video.ended || this.frameAt(this.decodedTime ?? 0) >= LOOP_END) this.loopSeek();
           else {
             if (!this.video.requestVideoFrameCallback && !this.video.seeking && !this.video.paused) this.acceptFrame(this.video.currentTime);
             this.renderCurrent();
@@ -455,7 +404,6 @@
     showPoster() {
       if (this.disposed) return;
       this.pause(); this.mode = this.state = this.phase = 'poster';
-      this.effect = null;
       this.renderCurrent();
     }
 
@@ -465,6 +413,10 @@
       if (this.disposed) return;
       this.pause(); this.disposed = true;
       this.poster.onload = null;
+      if (this.videoBlobURL && typeof URL.revokeObjectURL === 'function') {
+        URL.revokeObjectURL(this.videoBlobURL);
+        this.videoBlobURL = null;
+      }
       if (this.video) {
         this.video.removeEventListener('error',this.onVideoError);
         this.video.removeEventListener('ended',this.onVideoEnded);

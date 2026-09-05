@@ -45,17 +45,15 @@ uniform scaling place the source fish.
 6-pixel characters, violet color, and staggered digit clock. Cells brighter
 than the `stripeLuma` threshold render as paper-colored (`stripeColor`)
 marking glyphs, so the clownfish white stripes and pale belly knock out of
-the violet body. Playback remains 1.15×, making each recorded pass about
-12.15 seconds plus the swim-in/out glides.
+the violet body. Playback remains 1.15×.
 
-Each pass plays the source motion 1:1 on a fixed center stage, then freezes
-the end pose and explodes it into binary particles that scatter and fade.
-While the debris clears, frame zero decodes underneath; the opening glyphs
-then stream back in and reconstruct around the same center spot before
-swimming resumes. The reset only happens through a fully exploded canvas,
-so the loop never pops. Recorded fin cropping remains wherever it exists in
-the source. Scaling is uniform and constant within a viewport, so recorded
-changes in apparent size remain intact.
+Each pass plays frames 92–278 (about 6.8 seconds), a calculated loop joint:
+frames 92 and 278 match in place (~9.5 source px apart), silhouette
+(matte IoU 0.85), and travel direction, so the hard cut back to frame 92
+reads as continuous swimming. See `VERIFICATION.md` for the method.
+Recorded fin cropping remains wherever it exists in the source. Scaling is
+uniform and constant within a viewport, so recorded changes in apparent
+size remain intact.
 
 ## Renderer interface
 
@@ -64,9 +62,8 @@ and page lifecycle. `BinaryFish` exposes:
 
 - `resize(width, height, pixelRatio)` adjusts uniform scale and viewport
   placement without restarting the recorded pass. Pixel ratio is capped at 2.
-- `play()` starts or resumes decoding and the swim/explode/reform loop.
-  Returns a promise.
-- `pause()` freezes the current pose and particle flight and cancels pending
+- `play()` starts or resumes decoding and the swim loop. Returns a promise.
+- `pause()` freezes the current pose and frame clock and cancels pending
   callbacks.
 - `showPoster()` displays the original binary still at a visible location.
 - `dispose()` cancels decoding and animation and releases canvas buffers.
@@ -99,6 +96,6 @@ node tests/browser.cjs
 screenshot/report directory, which defaults to `/tmp/original-fish-check`.
 The browser suite compares source glyphs and canvas pixels against a frozen
 copy of the original sampler/painter (updated once for the two-tone marking
-render), observes three live explode/reconstruct loops, and checks responsive
+render), observes three live calculated loops, and checks responsive
 layouts, pause/resume, and poster fallbacks.
 See `VERIFICATION.md` for the latest results and their limits.

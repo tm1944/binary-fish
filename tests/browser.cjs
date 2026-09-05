@@ -16,14 +16,12 @@ fs.mkdirSync(output,{recursive:true});
     Object.defineProperty(window,'BinaryFish',{configurable:true,get:()=>Constructor,set:Value=>{
      Constructor=class extends Value {
       constructor(...args){super(...args);window.testFish=this;}
-      // Each reformation starts a fresh loop with the burst fully gone:
-      // the last painted frame holds zero visible glyphs at this point.
-      // The initial formation (from the poster) is not a restart.
-      startForm(...args){
-       const reformed=this.phase==='exploding';
-       const formed=super.startForm(...args);
-       if(formed&&reformed)window.restartChecks.push({pass:this.passCount,visible:this.visibleGlyphs});
-       return formed;
+      // Each loop seek restarts swimming at frame 92 with the joint pose
+      // fully on stage: no empty frame, no positional pop.
+      async loopSeek(...args){
+       const looped=await super.loopSeek(...args);
+       if(looped)window.restartChecks.push({pass:this.passCount,visible:this.visibleGlyphs});
+       return looped;
       }
      };
     }});
@@ -61,7 +59,7 @@ fs.mkdirSync(output,{recursive:true});
    const comparison=await page.evaluate(async frame=>{
      const f=testFish;f.pause();f.wantsPlayback=true;f.generation++;f.phase='inspection';
      if(!await f.decodeHeldFrame(frame/BinaryFishData.fps))throw Error('Frame decode failed');
-     f.wantsPlayback=false;f.phase='paused';f.mode='video';f.bitTime=2.125;f.effect=null;
+     f.wantsPlayback=false;f.phase='paused';f.mode='video';f.bitTime=2.125;
     const reference=new OriginalGlyphReference(),canvas=document.createElement('canvas');
     canvas.width=f.canvas.width;canvas.height=f.canvas.height;// Inherit the same font-synthesis and smoothing CSS as the visible canvas.
     canvas.style.display='none';document.body.append(canvas);
@@ -72,8 +70,7 @@ fs.mkdirSync(output,{recursive:true});
      layout:()=>({...f.layout(),originX:80,originY:80})});
     reference.context.setTransform(f.pixelRatio,0,0,f.pixelRatio,0,0);
      const originalLayout=f.layout.bind(f);
-     // Pin the sampled origin so both painters draw at the same place. The
-     // particle effect is nulled above, so paint transforms match as well.
+     // Pin the sampled origin so both painters draw at the same place.
      f.layout=()=>({...originalLayout(),originX:80,originY:80});
     const actual=f.sampleGlyphs(f.decodedCanvas),expected=reference.sampleGlyphs(f.decodedCanvas);
     const samplesMatch=JSON.stringify(actual)===JSON.stringify(expected);
@@ -86,12 +83,12 @@ fs.mkdirSync(output,{recursive:true});
    },frame);
    assert.equal(comparison.samplesMatch,true);assert.equal(comparison.differentBytes,0);parity.push(comparison);
   }
-   // Observe three actual explode/reconstruct loops at normal speed and
-   // validate every reformation starts from a fully exploded canvas.
+   // Observe three calculated loops at normal speed and validate every
+   // joint restarts swimming with the fish fully on stage: never blank.
    await page.goto(url);
-   await page.waitForFunction(()=>testFish.passCount>=3&&window.restartChecks.length>=3,null,{timeout:75000});
+   await page.waitForFunction(()=>testFish.passCount>=3&&window.restartChecks.length>=3,null,{timeout:60000});
    const restarts=await page.evaluate(()=>window.restartChecks);
-   assert.ok(restarts.length>=3);assert.ok(restarts.every(r=>r.visible===0));
+   assert.ok(restarts.length>=3);assert.ok(restarts.every(r=>r.visible>0));
   assert.equal(await page.evaluate(()=>testFish.state),'playing');
   await page.locator('#motion-toggle').click();assert.equal(await page.evaluate(()=>testFish.state),'paused');
   const paused=await page.evaluate(()=>({time:testFish.video.currentTime,bits:testFish.bitTime,pixels:testFish.canvas.toDataURL()}));
@@ -134,6 +131,6 @@ fs.mkdirSync(output,{recursive:true});
   assert.equal(await fallbackPage.locator('#fish').isHidden(),true);assert.equal(await fallbackPage.locator('#motion-toggle').isHidden(),true);await fallback.close();
   assert.deepEqual(errors,[]);
   const report={results,parity,restarts,errors};fs.writeFileSync(path.join(output,'results.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
-   console.log('Passed two-tone parity, three live explode/reconstruct loops, responsive layout, motion controls, lifecycle events, original poster fallbacks, and decoder fallback.');
+   console.log('Passed two-tone parity, three live calculated loops, responsive layout, motion controls, lifecycle events, original poster fallbacks, and decoder fallback.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
