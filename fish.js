@@ -48,7 +48,7 @@
       this.context.setTransform(this.pixelRatio, 0, 0, this.pixelRatio, 0, 0);
       this.fontSize = this.options.characterSize;
       this.cellWidth = this.fontSize * .62; this.cellHeight = this.fontSize * 1.02;
-      this.scale = Math.min(this.width * (this.width < 640 ? .76 : .48) / 270, this.height * .62 / 215, 760 / 270);
+      this.scale = Math.min(this.width * (this.width < 640 ? .76 : this.width < 1000 ? .48 : .42) / 270, this.height * .62 / 215, 760 / 270);
       this.layoutRevision = (this.layoutRevision || 0) + 1;
       this.renderCurrent();
     }
@@ -82,9 +82,9 @@
 
     // Fixed stage the recorded center maps to. The weave around this point
     // is the source footage itself, not page travel. Nudged right of center
-    // on wide screens so the fish clears the name; small screens keep true
+    // on wide screens so the weave clears the name; small screens keep true
     // center so the body never clips an edge.
-    stagePoint() { return { x: this.width * (this.width < 1000 ? .5 : .6), y: this.height * .46 }; }
+    stagePoint() { return { x: this.width * (this.width < 1000 ? .5 : .68), y: this.height * .46 }; }
 
     layout(poster = false) {
       const box = (poster && data.posterBounds) || data.scenes[0].bounds;
