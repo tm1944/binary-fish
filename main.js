@@ -60,7 +60,7 @@
   let suspended = false, motionAllowed = !reducedMotion.matches, playbackRevision = 0;
 
   function updateMotionControl() {
-    toggle.hidden = !reducedMotion.matches;
+    toggle.hidden = false;
     toggle.textContent = motionAllowed ? 'Pause fish' : 'Animate fish';
     toggle.setAttribute('aria-pressed', String(motionAllowed));
   }

@@ -26,7 +26,11 @@ function setup(reduce) {
 }
 (async()=>{
   const normal=setup(false);
-  assert.equal(normal.button.hidden,true);assert.equal(normal.fish.state,'playing');
+  assert.equal(normal.button.hidden,false);assert.equal(normal.fish.state,'playing');
+  assert.equal(normal.button.textContent,'Pause fish');
+  normal.button.listeners.click();assert.equal(normal.fish.state,'paused');
+  assert.equal(normal.button.textContent,'Animate fish');
+  normal.button.listeners.click();assert.equal(normal.fish.state,'playing');
   const s=setup(true);
   assert.equal(s.button.hidden,false);assert.equal(s.fish.state,'poster');
   assert.equal(s.button.textContent,'Animate fish');
@@ -38,7 +42,7 @@ function setup(reduce) {
   s.fish.fail=true;s.button.listeners.click();await new Promise(setImmediate);
   assert.equal(s.fish.state,'poster');assert.equal(s.button.textContent,'Animate fish');
   s.fish.fail=false;s.button.listeners.click();assert.equal(s.fish.state,'playing');
-  s.preference.matches=false;s.preference.change();assert.equal(s.button.hidden,true);
+  s.preference.matches=false;s.preference.change();assert.equal(s.button.hidden,false);
   s.preference.matches=true;s.preference.change();assert.equal(s.fish.state,'poster');
   assert.equal(s.button.attrs['aria-pressed'],'false');
   assert.equal(setup(true).fish.state,'poster');
