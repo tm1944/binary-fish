@@ -56,33 +56,50 @@
     console.warn('The decorative fish could not start.', error);
     return;
   }
-  toggle.hidden = false;
   applyFishTheme();
-  let suspended = false, userPaused = false;
+  let suspended = false, motionAllowed = !reducedMotion.matches, playbackRevision = 0;
+
+  function updateMotionControl() {
+    toggle.hidden = !reducedMotion.matches;
+    toggle.textContent = motionAllowed ? 'Pause fish' : 'Animate fish';
+    toggle.setAttribute('aria-pressed', String(motionAllowed));
+  }
 
   function syncPlayback() {
-    const still = userPaused || reducedMotion.matches;
-    toggle.textContent = still ? 'Motion paused' : 'Pause motion';
-    toggle.setAttribute('aria-pressed', String(still));
-    toggle.disabled = reducedMotion.matches;
+    const revision = ++playbackRevision;
+    updateMotionControl();
     if (document.hidden || suspended) fish.pause();
-    else if (reducedMotion.matches) fish.showPoster();
-    else if (userPaused) {
+    else if (!motionAllowed) {
       fish.pause();
       if (!fish.hasDecodedFrame) fish.showPoster();
     }
-    else Promise.resolve(fish.play()).catch(() => fish.showPoster());
+    else {
+      const failed = () => {
+        if (revision !== playbackRevision) return;
+        fish.showPoster();
+        motionAllowed = false;
+        updateMotionControl();
+      };
+      Promise.resolve(fish.play()).then(played => {
+        if (played === false) failed();
+      }).catch(failed);
+    }
   }
   function resize() {
     const { width, height } = canvas.getBoundingClientRect();
     fish.resize(width, height, Math.min(window.devicePixelRatio || 1, 2));
   }
-  function toggleMotion() { userPaused = !userPaused; syncPlayback(); }
+  function toggleMotion() { motionAllowed = !motionAllowed; syncPlayback(); }
+  function motionPreferenceChanged() {
+    motionAllowed = !reducedMotion.matches;
+    if (!motionAllowed) fish.showPoster();
+    syncPlayback();
+  }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   toggle.addEventListener('click', toggleMotion);
   document.addEventListener('visibilitychange', syncPlayback);
-  reducedMotion.addEventListener('change', syncPlayback);
+  reducedMotion.addEventListener('change', motionPreferenceChanged);
   function pageShow() { suspended = false; resize(); syncPlayback(); }
   function pageHide(event) {
     suspended = true; fish.pause();
@@ -91,7 +108,7 @@
       toggle.removeEventListener('click', toggleMotion);
       themeToggle.removeEventListener('click', toggleTheme);
       document.removeEventListener('visibilitychange', syncPlayback);
-      reducedMotion.removeEventListener('change', syncPlayback);
+      reducedMotion.removeEventListener('change', motionPreferenceChanged);
       if (darkQuery.removeEventListener) darkQuery.removeEventListener('change', syncColorScheme);
       window.removeEventListener('pageshow', pageShow);
       window.removeEventListener('pagehide', pageHide);

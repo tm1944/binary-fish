@@ -27,8 +27,10 @@ dark so it stays readable) and the `theme-color` meta tag.
 The fixed background canvas never intercepts pointer input or uses scrolling
 to drive the fish.
 
-The footer pause control freezes the recorded pose and its glide.
-Reduced motion shows the original binary poster instead. Hidden pages pause
+With reduced motion enabled, a control below the theme button lets visitors
+animate or pause the fish for the current visit. Otherwise the fish animates
+automatically and the control is hidden. Reduced motion initially shows the
+original binary poster. Hidden pages pause
 playback and character changes. The portfolio remains usable if JavaScript,
 Canvas, or video decoding is unavailable.
 

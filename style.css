@@ -120,6 +120,12 @@ nav a span { margin-left: 5px; }
 nav button { font: inherit; color: inherit; cursor: pointer; border: 0; background: transparent; padding-block: 8px; margin-left: 18px; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
 nav button:hover { color: var(--violet); }
 nav button:focus-visible { outline: 2px solid var(--violet); outline-offset: 6px; }
+.header-controls { display: flex; flex-direction: column; align-items: flex-end; margin-left: 18px; }
+.header-controls button { margin-left: 0; }
+.header-controls [hidden] { display: none; }
+#motion-toggle { min-height: 44px; width: auto; }
+#motion-toggle::before { content: '▷'; margin-right: 7px; color: var(--violet); }
+#motion-toggle[aria-pressed='true']::before { content: 'Ⅱ'; }
 .eyebrow { font-family: var(--mono); font-size: 10px; font-weight: 400; letter-spacing: .065em; line-height: 1.6; }
 .intro { min-height: min(640px, calc(100svh - 90px)); position: relative; padding-top: clamp(44px, 6vh, 70px); padding-bottom: 80px; }
 .intro-content { width: 56%; position: relative; }
@@ -235,6 +241,9 @@ h3 { font-size: 20px; letter-spacing: -.03em; font-weight: 500; line-height: 1.4
   nav a span { display: none; }
   nav button { width: 40px; justify-content: flex-end; margin-left: 0; }
   nav button .theme-label { display: none; }
+  .header-controls { margin-left: 0; }
+  nav { align-items: flex-start; }
+  #motion-toggle { font-size: 10px; }
   .intro { min-height: 640px; padding-top: 36px; padding-bottom: 142px; }
   .intro-content { width: 100%; }
   .intro-label { font-size: 8px; letter-spacing: .025em; }
