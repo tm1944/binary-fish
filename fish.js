@@ -179,18 +179,24 @@
       } catch (_) { if (this.mode !== 'poster') this.fail(); }
     }
 
-    createVideo() {
+    reportPlayback(status) {
+      this.playbackStatus = status;
+      if (this.onPlaybackChange) this.onPlaybackChange(status);
+    }
+
+    createVideo(direct = false) {
       const video = this.video = document.createElement('video');
       video.muted = video.defaultMuted = video.playsInline = true;
       video.loop = false; video.preload = 'auto';
       video.setAttribute('playsinline','');
-      this.onVideoError = () => { if (!this.disposed) this.fail(); };
+      this.onVideoError = () => { if (!this.disposed) this.fail('decode', video.error); };
       this.onVideoEnded = () => {
         if (!this.disposed && this.wantsPlayback && this.phase === 'swimming') this.loopSeek();
       };
       video.addEventListener('error',this.onVideoError);
       video.addEventListener('ended',this.onVideoEnded);
-      this.loadVideoSource();
+      if (direct) video.src = videoURL;
+      else this.loadVideoSource();
     }
 
     // Fetch the whole clip once and play it from a blob URL. Plain static
@@ -206,11 +212,11 @@
         if (!response.ok) throw new Error('video fetch ' + response.status);
         return response.blob();
       }).then(blob => {
-        if (this.disposed || !this.video) return;
+        if (this.disposed || !this.video || this.directSource) return;
         this.videoBlobURL = URL.createObjectURL(blob);
         video.src = this.videoBlobURL;
       }).catch(() => {
-        if (!this.disposed && this.video) video.src = videoURL;
+        if (!this.disposed && this.video && !this.directSource) video.src = videoURL;
       });
     }
 
@@ -223,6 +229,11 @@
       this.decodedContext.drawImage(v,0,0);
       this.decodedTime = this.mediaTime = mediaTime;
       this.hasDecodedFrame = true; this.poseRevision++;
+      if (this.phase === 'swimming' && mediaTime > this.progressTime + .001) {
+        this.progressTime = mediaTime;
+        this.lastProgressAt = performance.now();
+        this.reportPlayback('playing');
+      }
       return true;
     }
 
@@ -239,7 +250,10 @@
       this.videoFrame = video.requestVideoFrameCallback((_,metadata) => {
         this.videoFrame = null;
         if (generation !== this.generation || !this.wantsPlayback || this.disposed || this.phase !== 'swimming') return;
-        this.acceptFrame(metadata.mediaTime); this.scheduleDecode();
+        this.lastCallbackAt = performance.now();
+        this.frameFallback = false;
+        try { this.acceptFrame(metadata.mediaTime); this.scheduleDecode(); }
+        catch (error) { this.fail('decode', error); }
       });
     }
 
@@ -337,24 +351,42 @@
       const generation = this.generation;
       this.mode = 'video'; this.phase = 'swimming'; this.state = 'playing';
       this.video.playbackRate = this.swimRate();
+      this.progressTime = this.decodedTime ?? this.video.currentTime;
+      this.lastProgressAt = this.lastCallbackAt = performance.now();
       this.scheduleDecode();
       try {
         await this.video.play();
         if (generation !== this.generation || !this.wantsPlayback || this.disposed) return false;
         this.scheduleDecode(); this.schedule();
         return true;
-      } catch (_) {
-        if (generation === this.generation && this.wantsPlayback && !this.disposed) this.fail();
+      } catch (error) {
+        if (generation === this.generation && this.wantsPlayback && !this.disposed) this.fail(error.name === 'NotAllowedError' ? 'blocked' : 'decode', error);
         return false;
       }
     }
 
-    async play() {
+    async play({ userInitiated = false } = {}) {
       if (this.disposed) return false;
       if (location.protocol === 'file:') { this.showPoster(); return false; }
       if (this.wantsPlayback) return true;
       this.wantsPlayback = true; this.generation++;
-      if (!this.video) this.createVideo();
+      this.reportPlayback('starting');
+      if (!this.video) this.createVideo(userInitiated);
+      if (userInitiated) {
+        // Call the native play method within the tap, before awaiting a seek.
+        const generation = this.generation;
+        try {
+          if (!this.video.currentSrc && !this.video.src) {
+            this.directSource = true;
+            this.video.src = videoURL;
+          }
+          await this.video.play();
+        } catch (error) {
+          if (generation === this.generation) this.fail(error.name === 'NotAllowedError' ? 'blocked' : 'decode', error);
+          return false;
+        }
+        if (generation !== this.generation || !this.wantsPlayback) return false;
+      }
       this.lastClock = null;
       if (this.phase === 'swimming') {
         if (this.video.ended) return this.loopSeek();
@@ -377,7 +409,16 @@
         if (this.phase === 'swimming') {
           if (this.video.ended || this.frameAt(this.decodedTime ?? 0) >= LOOP_END) this.loopSeek();
           else {
-            if (!this.video.requestVideoFrameCallback && !this.video.seeking && !this.video.paused) this.acceptFrame(this.video.currentTime);
+            const stalled = start - this.lastCallbackAt > 250;
+            if ((!this.video.requestVideoFrameCallback || stalled) && !this.video.seeking && !this.video.paused) {
+              if (stalled && this.video.currentTime > (this.decodedTime ?? 0) + .001) {
+                this.frameFallback = true;
+                this.lastDiagnostic = { kind: 'frame-callback-stalled', mediaTime: this.video.currentTime };
+              }
+              try { this.acceptFrame(this.video.currentTime); }
+              catch (error) { this.fail('decode', error); return; }
+            }
+            if (start - this.lastProgressAt > 8000) { this.fail('playback-stalled'); return; }
             this.renderCurrent();
           }
         }
@@ -399,6 +440,7 @@
       if (this.cancelSeek) this.cancelSeek();
       this.stopFrame();
       if (this.state !== 'poster' && this.state !== 'error') this.state = 'paused';
+      this.reportPlayback('paused');
     }
 
     showPoster() {
@@ -407,7 +449,10 @@
       this.renderCurrent();
     }
 
-    fail() { this.showPoster(); this.state = 'error'; }
+    fail(kind = 'decode', error) {
+      this.lastError = { kind, name: error?.name || null, message: error?.message || null, code: error?.code || null };
+      this.showPoster(); this.state = 'error'; this.reportPlayback('error');
+    }
 
     dispose() {
       if (this.disposed) return;

@@ -65,7 +65,12 @@ and page lifecycle. `BinaryFish` exposes:
 
 - `resize(width, height, pixelRatio)` adjusts uniform scale and viewport
   placement without restarting the recorded pass. Pixel ratio is capped at 2.
-- `play()` starts or resumes decoding and the swim loop. Returns a promise.
+- `play({ userInitiated: true })` starts native playback during a button tap
+  before asynchronous seeking. `play()` retains automatic startup behavior.
+- `onPlaybackChange(status)` reports starting, playing, paused, or error;
+  playing is reported only after decoded frames advance. `lastError` retains
+  blocked/decode/playback-stalled details. `lastDiagnostic` records callback
+  stalls, and `frameFallback` indicates recovery through the animation loop.
 - `pause()` freezes the current pose and frame clock and cancels pending
   callbacks.
 - `showPoster()` displays the original binary still at a visible location.
@@ -84,6 +89,8 @@ The placement tests need only Node.js:
 
 ```sh
 node tests/placement.cjs
+node tests/motion.cjs
+node tests/playback.cjs
 node --check fish.js
 node --check main.js
 ```

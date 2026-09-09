@@ -61,11 +61,16 @@
 
   function updateMotionControl() {
     toggle.hidden = false;
-    toggle.textContent = motionAllowed ? 'Pause fish' : 'Animate fish';
-    toggle.setAttribute('aria-pressed', String(motionAllowed));
+    toggle.textContent = motionAllowed ? (fish.playbackStatus === 'starting' ? 'Starting fish…' : 'Pause fish') : 'Animate fish';
+    toggle.setAttribute('aria-label', toggle.textContent);
+    toggle.setAttribute('aria-pressed', String(motionAllowed && fish.playbackStatus !== 'starting'));
   }
+  fish.onPlaybackChange = status => {
+    if (status === 'error') motionAllowed = false;
+    updateMotionControl();
+  };
 
-  function syncPlayback() {
+  function syncPlayback(userInitiated = false) {
     const revision = ++playbackRevision;
     updateMotionControl();
     if (document.hidden || suspended) fish.pause();
@@ -80,7 +85,7 @@
         motionAllowed = false;
         updateMotionControl();
       };
-      Promise.resolve(fish.play()).then(played => {
+      Promise.resolve(fish.play({ userInitiated: userInitiated === true })).then(played => {
         if (played === false) failed();
       }).catch(failed);
     }
@@ -89,7 +94,7 @@
     const { width, height } = canvas.getBoundingClientRect();
     fish.resize(width, height, Math.min(window.devicePixelRatio || 1, 2));
   }
-  function toggleMotion() { motionAllowed = !motionAllowed; syncPlayback(); }
+  function toggleMotion() { motionAllowed = !motionAllowed; syncPlayback(true); }
   function motionPreferenceChanged() {
     motionAllowed = !reducedMotion.matches;
     if (!motionAllowed) fish.showPoster();
