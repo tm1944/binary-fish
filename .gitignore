@@ -1,11 +1,4 @@
-.DS_Store
-.cursor/
-.codex/
-.env
-.env.*
-!.env.example
-__pycache__/
-*.py[cod]
-.venv/
 node_modules/
-assets/.clownfish-preparing.mp4
+dist/
+.DS_Store
+*.log

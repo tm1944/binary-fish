@@ -1,121 +1,27 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f7f7f2">
-    <meta name="description" content="Tallal Mohar is a computer science student and software engineering intern in Vancouver, building AI-agent workflows and distributed systems.">
-    <title>Tallal Mohar · Software engineer</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232e3159'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia' font-size='38' fill='%23f7f7f2'%3Et.%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="style.css">
-    <script src="assets/fish-data.js" defer></script>
-    <script src="fish.js" defer></script>
-    <script src="main.js" defer></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tallal Mohar — Software Engineer</title>
+    <meta
+      name="description"
+      content="Tallal Mohar — Software Engineering Intern at Planview, incoming IBM Cloud Infrastructure. Systems, AI agents, and cloud infrastructure."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23161718'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='34' fill='%23f2f2ef'%3Etm%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
   </head>
-  <body id="top">
-    <a class="skip-link" href="#main">Skip to content</a>
-    <canvas id="fish" aria-hidden="true"></canvas>
-    <div class="site-shell">
-      <header class="page-header">
-        <a class="wordmark" href="#top" aria-label="Tallal Mohar, back to top">tm<span>.</span></a>
-        <nav aria-label="On this page">
-          <a href="#about">About</a>
-          <a href="#work">Experience</a>
-          <a href="#projects">Projects</a>
-          <a href="#contact">Contact <span aria-hidden="true">↗</span></a>
-          <div class="header-controls">
-            <button id="theme-toggle" hidden type="button" aria-pressed="false"><span class="theme-label">Light mode</span></button>
-          </div>
-        </nav>
-      </header>
-      <main id="main" tabindex="-1">
-        <section class="intro" id="about" aria-labelledby="name">
-          <button id="motion-toggle" hidden type="button" aria-label="Animate fish" aria-pressed="false">Animate fish</button>
-          <div class="intro-content">
-            <p class="eyebrow intro-label"><span class="status-dot" aria-hidden="true"></span> Software engineer · Vancouver, BC</p>
-            <h1 id="name">Tallal<br><em>Mohar.</em></h1>
-            <p class="intro-copy">I work on automated agentic workflows<br>for internal processes <em>and tooling.</em></p>
-            <p class="intro-detail">Computer science at Simon Fraser University.<br><strong>Software Engineering Intern at Platform Engineering team at Planview</strong></p>
-            <a class="text-link" href="#projects">Explore my work <span aria-hidden="true">↘</span></a>
-          </div>
-          <div class="intro-footer">
-            <span class="eyebrow">AI infrastructure and Systems Engineering.</span>
-            <span class="eyebrow">Scroll to explore <span aria-hidden="true">↓</span></span>
-          </div>
-        </section>
-
-        <section class="experience section-surface" id="work" aria-labelledby="work-title">
-          <div class="section-heading">
-            <p class="eyebrow section-index">01 / Experience</p>
-            <h2 id="work-title">Learning by <em>building.</em></h2>
-          </div>
-          <div class="experience-list">
-            <article class="experience-row" aria-labelledby="planview-title">
-              <div class="role-meta"><span class="eyebrow">May 2026 — Present</span><span class="location">Vancouver, BC</span></div>
-              <div class="role-main"><h3 id="planview-title">Planview</h3><p class="role">Software Engineering Intern · Platform Engineering</p></div>
-              <div class="role-description"><p>Automating AI-agent workflows in production. Improving onboarding and code review, and building OpenTelemetry observability across cloud and platform environments.</p><div class="tags"><span>AI agents</span><span>LLM orchestration</span><span>OpenTelemetry</span><span>Cloud infrastructure</span><span>Platform engineering</span><span>Developer tooling</span></div></div>
-            </article>
-            <article class="experience-row" aria-labelledby="nova-title">
-              <div class="role-meta"><span class="eyebrow">Independent</span><span class="location">Built & operated solo</span></div>
-              <div class="role-main"><h3 id="nova-title"><a href="https://novanorthshore.com" target="_blank" rel="noopener noreferrer">Nova Northshore <span class="external-arrow" aria-hidden="true">↗</span></a></h3><p class="role">Solo Developer</p></div>
-              <div class="role-description"><p>A cloud-hosted event platform I built and operate independently. Stripe payments, SMS authentication, and automated backend workflows.</p><div class="tags"><span>React</span><span>Node.js</span><span>Stripe</span><span>REST APIs</span><span>SMS auth</span><span>Backend automation</span></div></div>
-            </article>
-          </div>
-        </section>
-
-        <section class="projects section-surface" id="projects" aria-labelledby="projects-title">
-          <div class="section-heading">
-            <p class="eyebrow section-index">02 / Selected projects</p>
-            <h2 id="projects-title">From idea to <em>running code.</em></h2>
-          </div>
-          <div class="project-grid">
-            <article class="project-card" aria-labelledby="apollo-title">
-              <div class="project-art scheduler-art" aria-hidden="true">
-                <div class="diagram-label">Distributed execution</div>
-                <div class="scheduler-diagram"><span class="diagram-node primary-node">scheduler</span><span class="diagram-connector"></span><div class="worker-row"><span class="diagram-node">worker 01</span><span class="diagram-node">worker 02</span><span class="diagram-node">worker 03</span></div></div>
-                <div class="diagram-footer"><span class="tiny-dot"></span> dispatch / execute / recover</div>
-              </div>
-              <div class="project-body">
-                <p class="eyebrow project-type">Distributed systems</p>
-                <h3 id="apollo-title"><a href="https://github.com/tm1944/Apollo-v2" target="_blank" rel="noopener noreferrer">Apollo <span aria-hidden="true">↗</span></a></h3>
-                <p>A distributed job scheduler that dispatches concurrent workloads across containerized workers, with health checks, retries, and worker reassignment.</p>
-                <ul class="stats" aria-label="Measured results">
-                  <li><span class="stat-num">668</span><span class="stat-label">jobs/sec · 4 workers</span></li>
-                  <li><span class="stat-num">421<em>ms</em></span><span class="stat-label">p95 schedule latency</span></li>
-                  <li><span class="stat-num">0</span><span class="stat-label">lost jobs w/ reassignment</span></li>
-                </ul>
-                <div class="project-bottom"><div class="tags"><span>Go</span><span>Python</span><span>gRPC</span><span>Docker</span><span>Kubernetes</span><span>Prometheus</span><span>Grafana</span></div><span class="project-number" aria-hidden="true">01</span></div>
-              </div>
-            </article>
-            <article class="project-card" aria-labelledby="fraud-title">
-              <div class="project-art pipeline-art" aria-hidden="true">
-                <div class="diagram-label">Real-time inference</div>
-                <div class="pipeline-diagram"><div class="event-stream"><i></i><i></i><i></i><i></i><i></i></div><span class="pipeline-line"></span><span class="inference-node">ƒ(x)</span><span class="pipeline-line"></span><div class="result-stream"><span>normal</span><span class="flagged">fraud</span></div></div>
-                <div class="diagram-footer"><span class="tiny-dot"></span> ingest / evaluate / monitor</div>
-              </div>
-              <div class="project-body">
-                <p class="eyebrow project-type">Streaming & machine learning</p>
-                <h3 id="fraud-title"><a href="https://github.com/tm1944/realtime-ml-fraud-detector" target="_blank" rel="noopener noreferrer">Financial fraud pipeline <span aria-hidden="true">↗</span></a></h3>
-                <p>A real-time streaming pipeline with resilient retries, dead-letter queues, ONNX Runtime inference, and Prometheus and Grafana monitoring.</p>
-                <ul class="stats" aria-label="Measured results">
-                  <li><span class="stat-num">45<em>ms</em></span><span class="stat-label">p99 inference latency</span></li>
-                  <li><span class="stat-num">99.9<em>%</em></span><span class="stat-label">detection accuracy</span></li>
-                </ul>
-                <div class="project-bottom"><div class="tags"><span>Java 21</span><span>Kafka</span><span>Spring Boot</span><span>ONNX</span><span>PostgreSQL</span><span>Docker</span></div><span class="project-number" aria-hidden="true">02</span></div>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <section class="contact section-surface" id="contact" aria-labelledby="contact-title">
-          <p class="eyebrow section-index">03 / Get in touch</p>
-          <div class="contact-layout">
-            <div><h2 id="contact-title">Good things start<br>with a <em>hello.</em></h2><p>Systems, infrastructure, or something you're building.<br>I'd like to hear about it.</p></div>
-            <div class="contact-links"><a class="email-link" href="mailto:tallalmohar@outlook.com">tallalmohar@outlook.com <span aria-hidden="true">↗</span></a><div class="social-links"><a href="https://www.linkedin.com/in/tallalmohar/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a><a href="https://github.com/tm1944" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></div></div>
-          </div>
-        </section>
-      </main>
-      <footer class="page-footer"><span class="eyebrow">Tallal Mohar <span class="footer-divider">/</span> SFU · Class of December 2027</span><div class="footer-actions"><a href="#top">Back to top <span aria-hidden="true">↑</span></a></div></footer>
-    </div>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
