@@ -18,57 +18,33 @@ export const PieceTypography: React.FC<{ row: number; col: number }> = ({
   const key = `${row}-${col}`;
 
   switch (key) {
-    /* [0,3] IBM — split around upward bottom tab (x: 660..880, y: 0..136) */
+    /* [0,3] IBM — subtle kicker above bold "@ IBM" hero above upward bottom tab (x: 660..880, y: 0..136) */
     case '0-3':
       return (
         <g pointerEvents="none">
           <text
             x="770"
-            y="40"
+            y="46"
             textAnchor="middle"
-            fill={INK}
+            fill={INK_MUTED}
             fontFamily={SANS}
-            fontSize="18"
-            fontWeight="700"
+            fontSize="9.5"
+            fontWeight="600"
             letterSpacing="1.1"
           >
-            INCOMING
+            INCOMING SWE INTERN
           </text>
           <text
             x="770"
-            y="66"
+            y="82"
             textAnchor="middle"
             fill={INK}
             fontFamily={SANS}
-            fontSize="16.5"
-            fontWeight="700"
-            letterSpacing="1.1"
-          >
-            SWE INTERN
-          </text>
-          <text
-            x="704"
-            y="98"
-            textAnchor="middle"
-            fill={INK}
-            fontFamily={SANS}
-            fontSize="19"
-            fontWeight="700"
-            letterSpacing="1"
-          >
-            AT
-          </text>
-          <text
-            x="836"
-            y="98"
-            textAnchor="middle"
-            fill={INK}
-            fontFamily={SANS}
-            fontSize="20"
+            fontSize="26"
             fontWeight="800"
-            letterSpacing="1.3"
+            letterSpacing="1.2"
           >
-            IBM
+            @ IBM
           </text>
         </g>
       );
