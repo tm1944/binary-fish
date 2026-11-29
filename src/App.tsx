@@ -21,12 +21,24 @@ export const App: React.FC = () => {
     setSelectedPiece(piece);
   }, []);
 
-  const activeCaptionPiece = hoveredPiece ?? selectedPiece;
+  const handleCloseDetail = useCallback(() => {
+    setSelectedPiece(null);
+  }, []);
 
-  const openById = (id: string) => {
-    const target = PIECE_BY_ID.get(id);
+  const handleOpenIndex = useCallback(() => {
+    setIndexOpen(true);
+  }, []);
+
+  const handleCloseIndex = useCallback(() => {
+    setIndexOpen(false);
+  }, []);
+
+  const handleOpenContact = useCallback(() => {
+    const target = PIECE_BY_ID.get('contact');
     if (target) setSelectedPiece(target);
-  };
+  }, []);
+
+  const activeCaptionPiece = hoveredPiece ?? selectedPiece;
 
   return (
     <div className={`page-shell ${selectedPiece || indexOpen ? 'has-overlay' : ''}`}>
@@ -35,7 +47,7 @@ export const App: React.FC = () => {
           <button
             type="button"
             className="brand-link"
-            onClick={() => setSelectedPiece(null)}
+            onClick={handleCloseDetail}
             aria-label="Tallal Mohar, reset puzzle view"
           >
             <span className="brand-name">{PROFILE.name}</span>
@@ -46,7 +58,7 @@ export const App: React.FC = () => {
           <button
             type="button"
             className="nav-ghost"
-            onClick={() => setIndexOpen(true)}
+            onClick={handleOpenIndex}
           >
             Index
           </button>
@@ -61,7 +73,7 @@ export const App: React.FC = () => {
           <button
             type="button"
             className={`nav-ghost ${selectedPiece?.id === 'contact' ? 'is-active' : ''}`}
-            onClick={() => openById('contact')}
+            onClick={handleOpenContact}
           >
             Contact
           </button>
@@ -87,13 +99,13 @@ export const App: React.FC = () => {
 
         <DetailSheet
           piece={selectedPiece}
-          onClose={() => setSelectedPiece(null)}
+          onClose={handleCloseDetail}
           onNavigate={handleNavigate}
         />
         <IndexOverlay
           isOpen={indexOpen}
           selectedId={selectedPiece?.id ?? null}
-          onClose={() => setIndexOpen(false)}
+          onClose={handleCloseIndex}
           onSelect={handleNavigate}
         />
       </main>

@@ -71,7 +71,7 @@ function InkUrchin({
  * composed natively for the wide 1100x952 (5x7) puzzle canvas — crisp vector
  * proportions with zero stretching.
  */
-export const BoardArtwork: React.FC = () => {
+export const BoardArtwork: React.FC = React.memo(() => {
   return (
     <g id="tallal-board-artwork">
       {/* ================================================================
@@ -533,4 +533,6 @@ export const BoardArtwork: React.FC = () => {
       </g>
     </g>
   );
-};
+});
+
+BoardArtwork.displayName = 'BoardArtwork';

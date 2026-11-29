@@ -257,3 +257,9 @@ export function generatePuzzleGeometry(): {
     seamPath: seamParts.join(' '),
   };
 }
+
+export const PUZZLE_GEOMETRY = generatePuzzleGeometry();
+
+export const PIECE_GEOM_BY_COORD = new Map<string, PuzzlePieceGeometry>(
+  PUZZLE_GEOMETRY.pieces.map((p) => [p.key, p])
+);
