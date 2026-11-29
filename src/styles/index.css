@@ -246,17 +246,11 @@ button {
   overflow: visible;
 }
 
-/* Static base board promoted once for 0ms GPU opacity dimming on hover */
+/* Static base board promoted once — stays constant on hover (no global board dimming) */
 .puzzle-svg-base {
   z-index: 1;
   pointer-events: none;
   transform: translateZ(0);
-  transition: opacity 520ms var(--ease-lift-out);
-}
-
-.puzzle-stage.has-hover .puzzle-svg-base {
-  opacity: 0.92;
-  transition: opacity 640ms var(--ease-lift-in);
 }
 
 /* ==========================================================================

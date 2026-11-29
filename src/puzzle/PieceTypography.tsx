@@ -24,23 +24,35 @@ export const PieceTypography: React.FC<{ row: number; col: number }> = ({
         <g pointerEvents="none">
           <text
             x="770"
-            y="54"
+            y="40"
             textAnchor="middle"
             fill={INK}
             fontFamily={SANS}
-            fontSize="21"
+            fontSize="18"
             fontWeight="700"
             letterSpacing="1.1"
           >
             INCOMING
           </text>
           <text
-            x="704"
-            y="88"
+            x="770"
+            y="66"
             textAnchor="middle"
             fill={INK}
             fontFamily={SANS}
-            fontSize="21"
+            fontSize="16.5"
+            fontWeight="700"
+            letterSpacing="1.1"
+          >
+            SWE INTERN
+          </text>
+          <text
+            x="704"
+            y="98"
+            textAnchor="middle"
+            fill={INK}
+            fontFamily={SANS}
+            fontSize="19"
             fontWeight="700"
             letterSpacing="1"
           >
@@ -48,11 +60,11 @@ export const PieceTypography: React.FC<{ row: number; col: number }> = ({
           </text>
           <text
             x="836"
-            y="88"
+            y="98"
             textAnchor="middle"
             fill={INK}
             fontFamily={SANS}
-            fontSize="21"
+            fontSize="20"
             fontWeight="800"
             letterSpacing="1.3"
           >

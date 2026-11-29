@@ -670,9 +670,7 @@ export const PuzzleBoard: React.FC<PuzzleBoardProps> = React.memo(
 
     return (
       <div
-        className={`puzzle-stage ${selectedId ? 'has-selection' : ''} ${
-          hoveredId || focusedId ? 'has-hover' : ''
-        }`}
+        className={`puzzle-stage ${selectedId ? 'has-selection' : ''}`}
         role="region"
         aria-label="Interactive portfolio jigsaw puzzle"
       >
