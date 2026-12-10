@@ -37,6 +37,7 @@ export const PROFILE = {
   locations: 'Vancouver, BC · Austin, TX',
   links: {
     github: 'https://github.com/tm1944',
+    gateway: 'https://github.com/tm1944/Edge-AI-Gateway-Semantic-Rate-Limiter',
     apollo: 'https://github.com/tm1944/Apollo-v2',
     kvStore: 'https://github.com/tm1944/Concurrent-Key-Value-Database',
     linkedin: 'https://www.linkedin.com/in/tallalmohar/',

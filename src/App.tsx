@@ -1,116 +1,54 @@
-import React, { useCallback, useState } from 'react';
-import { PuzzleBoard } from './components/PuzzleBoard';
-import { DetailSheet } from './components/DetailSheet';
-import { IndexOverlay } from './components/IndexOverlay';
-import {
-  PIECE_BY_ID,
-  PortfolioPieceData,
-  PROFILE,
-} from './data/portfolio';
+import { IdentityCard } from './components/IdentityCard';
+import { Bookshelf } from './components/Bookshelf';
+import { ThemeSwitch } from './components/ThemeSwitch';
+import { PROFILE } from './data/portfolio';
 
-export const App: React.FC = () => {
-  const [selectedPiece, setSelectedPiece] = useState<PortfolioPieceData | null>(null);
-  const [hoveredPiece, setHoveredPiece] = useState<PortfolioPieceData | null>(null);
-  const [indexOpen, setIndexOpen] = useState(false);
+const { name, links, email } = PROFILE;
 
-  const handleSelect = useCallback((piece: PortfolioPieceData) => {
-    setSelectedPiece((prev) => (prev?.id === piece.id ? null : piece));
-  }, []);
-
-  const handleNavigate = useCallback((piece: PortfolioPieceData) => {
-    setSelectedPiece(piece);
-  }, []);
-
-  const handleCloseDetail = useCallback(() => {
-    setSelectedPiece(null);
-  }, []);
-
-  const handleOpenIndex = useCallback(() => {
-    setIndexOpen(true);
-  }, []);
-
-  const handleCloseIndex = useCallback(() => {
-    setIndexOpen(false);
-  }, []);
-
-  const handleOpenContact = useCallback(() => {
-    const target = PIECE_BY_ID.get('contact');
-    if (target) setSelectedPiece(target);
-  }, []);
-
-  const activeCaptionPiece = hoveredPiece ?? selectedPiece;
-
+export function App() {
   return (
-    <div className={`page-shell ${selectedPiece || indexOpen ? 'has-overlay' : ''}`}>
-      <header className="topbar">
-        <h1 className="brand-heading">
-          <button
-            type="button"
-            className="brand-link"
-            onClick={handleCloseDetail}
-            aria-label="Tallal Mohar, reset puzzle view"
-          >
-            <span className="brand-name">{PROFILE.name}</span>
-          </button>
-        </h1>
-
-        <nav className="topbar-nav" aria-label="Quick">
-          <button
-            type="button"
-            className="nav-ghost"
-            onClick={handleOpenIndex}
-          >
-            Index
-          </button>
-          <a
-            className="nav-ghost"
-            href={PROFILE.links.resumePdf}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Resume ↗
-          </a>
-          <button
-            type="button"
-            className={`nav-ghost ${selectedPiece?.id === 'contact' ? 'is-active' : ''}`}
-            onClick={handleOpenContact}
-          >
-            Contact
-          </button>
+    <>
+      <header id="top">
+        <nav aria-label="Portfolio">
+          <a href="#top" className="name">{name}</a>
+          <a href={links.resumePdf} target="_blank" rel="noreferrer"><span>Resume <small aria-hidden="true">↗</small></span></a>
+          <a href={`mailto:${email}`}><span>Contact <small aria-hidden="true">↗</small></span></a>
+          <ThemeSwitch />
         </nav>
       </header>
-
-      <main className="gallery-main">
-        <div className="puzzle-frame-wrap">
-          <PuzzleBoard
-            selectedId={selectedPiece?.id ?? null}
-            hoveredId={hoveredPiece?.id ?? null}
-            onSelect={handleSelect}
-            onHover={setHoveredPiece}
-          />
-
-          {/* Quiet live title only when hovering or inspecting a piece (no idle filler cue) */}
-          <div className={`puzzle-caption ${activeCaptionPiece ? 'is-visible' : ''}`}>
-            {activeCaptionPiece && (
-              <span className="caption-title">{activeCaptionPiece.shortTitle}</span>
-            )}
-          </div>
-        </div>
-
-        <DetailSheet
-          piece={selectedPiece}
-          onClose={handleCloseDetail}
-          onNavigate={handleNavigate}
-        />
-        <IndexOverlay
-          isOpen={indexOpen}
-          selectedId={selectedPiece?.id ?? null}
-          onClose={handleCloseIndex}
-          onSelect={handleNavigate}
-        />
+      <main>
+        <IdentityCard />
+        <p>
+          <bdi lang="ur" dir="rtl">سلام!</bdi> I’m Tallal, an American with Pakistani roots.
+          I was born in Santa Clara County, California, and now live in Vancouver.
+          I study computer science at Simon Fraser University.
+        </p>
+        <p>
+          I root for the Philadelphia 76ers, the Chicago Cubs, and the Chicago Bears.
+          When I’m not watching a game, I’m usually playing basketball, working out, or reading.
+        </p>
+        <section aria-labelledby="experience">
+          <h1 id="experience">Experience</h1>
+          <p>
+            At <strong>Planview</strong>, I built a test harness to evaluate how well an AI agent understood the intent
+            behind Jira requests for infrastructure changes and flagged violations of security and internal policies.
+          </p>
+          <p>In January 2027, I’ll join <strong>IBM</strong>’s cloud infrastructure team in Austin.</p>
+        </section>
+        <section aria-labelledby="projects">
+          <h1 id="projects">Selected projects</h1>
+          <ul>
+            <li><a href={links.gateway}>Edge AI Gateway &amp; Semantic Rate-Limiter</a> sits between apps and AI models. It reuses answers to similar prompts, limits requests per customer, and switches to a backup model during outages.</li>
+            <li><a href={links.apollo}>Apollo</a> schedules jobs across Kubernetes workers and reassigns them when a worker fails. It handled over 100 jobs per second in load tests.</li>
+            <li><a href={links.novaNorthshore}>Nova Northshore</a> handles ticket sales, showcase applications, and check-in. It processed over CAD $10,300 in 333 Stripe transactions.</li>
+          </ul>
+        </section>
+        <Bookshelf />
+        <footer>
+          <a href={links.github}>GitHub</a>
+          <a href={links.linkedin}>LinkedIn</a>
+        </footer>
       </main>
-    </div>
+    </>
   );
-};
-
-export default App;
+}
