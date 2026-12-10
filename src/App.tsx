@@ -1,6 +1,8 @@
 import { IdentityCard } from './components/IdentityCard';
 import { Bookshelf } from './components/Bookshelf';
 import { ThemeSwitch } from './components/ThemeSwitch';
+import { TeamMention } from './components/TeamMention';
+import { ContactCopy } from './components/ContactCopy';
 import { PROFILE } from './data/portfolio';
 
 const { name, links, email } = PROFILE;
@@ -12,7 +14,7 @@ export function App() {
         <nav aria-label="Portfolio">
           <a href="#top" className="name">{name}</a>
           <a href={links.resumePdf} target="_blank" rel="noreferrer"><span>Resume <small aria-hidden="true">↗</small></span></a>
-          <a href={`mailto:${email}`}><span>Contact <small aria-hidden="true">↗</small></span></a>
+          <ContactCopy email={email} />
           <ThemeSwitch />
         </nav>
       </header>
@@ -24,7 +26,7 @@ export function App() {
           I study computer science at Simon Fraser University.
         </p>
         <p>
-          I root for the Philadelphia 76ers, the Chicago Cubs, and the Chicago Bears.
+          I root for the <TeamMention team="sixers">Philadelphia 76ers</TeamMention>, the <TeamMention team="cubs">Chicago Cubs</TeamMention>, and the <TeamMention team="bears">Chicago Bears</TeamMention>.
           When I’m not watching a game, I’m usually playing basketball, working out, or reading.
         </p>
         <section aria-labelledby="experience">
