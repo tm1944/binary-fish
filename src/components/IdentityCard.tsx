@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
 import { CardEtching, HiddenSecurityLines } from './CardEtching';
 import { PROFILE } from '../data/portfolio';
 import { clickSound } from '../utils/clickSound';
@@ -30,74 +30,55 @@ function stepSpring(s: Spring, target: number, stiffness: number, damping: numbe
   return true;
 }
 
-function Stamps({ active }: { active: boolean }) {
+function Stamps() {
   return (
     <svg
       className="stamps"
-      data-active={active}
-      viewBox="0 0 288 184"
+      viewBox="0 0 420 198"
       fill="none"
       stroke="currentColor"
       strokeWidth="2.1"
     >
-      {/* Delicate 3x2 passport stamp grid */}
-      <g className="stamp-grid" stroke="#1ca9c4" strokeWidth="1" opacity="0.38">
-        <rect x="2" y="2" width="284" height="180" rx="2" />
-        <line x1="97" y1="2" x2="97" y2="182" />
-        <line x1="192" y1="2" x2="192" y2="182" />
-        <line x1="2" y1="92" x2="286" y2="92" />
+      <g transform="translate(69 56) rotate(-9) scale(1.24)" stroke="var(--silicon-valley)">
+        <rect x="-40" y="-31" width="80" height="62" rx="11" />
+        <g transform="translate(0 -9) scale(.76)">
+          <path d="M-26 13 -8 -15 2 1 11 -10 26 13Z M-15 -4 -8 -1 -4 -8 M-14 20H14" />
+          <circle cx="12" cy="-19" r="4" />
+        </g>
+        <text y="22" stroke="none" fill="var(--silicon-valley)" fontSize="8.2" textLength="66" lengthAdjust="spacingAndGlyphs">
+          Silicon Valley
+        </text>
       </g>
 
-      <g className="stamp-item" style={{ ['--stamp-delay' as string]: '250ms' }}>
-        <g transform="translate(50 47) rotate(-8)" stroke="#0f6496">
-          <rect x="-40" y="-31" width="80" height="62" rx="11" />
-          <g transform="translate(0 -9) scale(.76)">
-            <path d="M-26 13 -8 -15 2 1 11 -10 26 13Z M-15 -4 -8 -1 -4 -8 M-14 20H14" />
-            <circle cx="12" cy="-19" r="4" />
-          </g>
-          <text y="22" stroke="none" fill="#0f6496" fontSize="8.2" textLength="66" lengthAdjust="spacingAndGlyphs">
-            Silicon Valley
-          </text>
-        </g>
+      <g transform="translate(209 51) rotate(5) scale(1.21)" stroke="var(--austin)">
+        <rect x="-41" y="-30" width="82" height="60" rx="8" />
+        <path d="M-34 1H34 M0 -24 4 -16 13 -16 6 -10 9 -2 0 -7 -9 -2 -6 -10 -13 -16 -4 -16Z" />
+        <text y="20" fill="var(--austin)" stroke="none" fontSize="19">AUS</text>
       </g>
 
-      <g className="stamp-item" style={{ ['--stamp-delay' as string]: '320ms' }}>
-        <g transform="translate(145 46) rotate(6)" stroke="#a3335e">
-          <rect x="-41" y="-30" width="82" height="60" rx="8" />
-          <path d="M-34 1H34 M0 -24 4 -16 13 -16 6 -10 9 -2 0 -7 -9 -2 -6 -10 -13 -16 -4 -16Z" />
-          <text y="20" fill="#a3335e" stroke="none" fontSize="19">AUS</text>
-        </g>
+      <g transform="translate(349 55) rotate(-9) scale(1.26)" stroke="var(--pakistan)">
+        <circle r="37" />
+        <circle r="32" strokeDasharray="3 2" />
+        <mask id="crescent" maskUnits="userSpaceOnUse" x="-23" y="-29" width="46" height="42" stroke="none">
+          <circle cx="-2" cy="-8" r="16.5" fill="white" />
+          <circle cx="4" cy="-12" r="15.5" fill="black" />
+        </mask>
+        <circle cx="-2" cy="-8" r="16.5" mask="url(#crescent)" fill="var(--pakistan)" stroke="none" />
+        <path fill="var(--pakistan)" stroke="none" d="M10 -21 12 -16 17 -16 13 -13 15 -8 10 -11 5 -8 7 -13 3 -16 8 -16Z" />
+        <text y="20" fill="var(--pakistan)" stroke="none" fontSize="9.2">Pakistan</text>
       </g>
 
-      <g className="stamp-item" style={{ ['--stamp-delay' as string]: '380ms' }}>
-        <g transform="translate(239 47) rotate(-9)" stroke="#06735d">
-          <circle r="37" />
-          <circle r="32" strokeDasharray="3 2" />
-          <mask id="crescent" maskUnits="userSpaceOnUse" x="-23" y="-29" width="46" height="42" stroke="none">
-            <circle cx="-2" cy="-8" r="16.5" fill="white" />
-            <circle cx="4" cy="-12" r="15.5" fill="black" />
-          </mask>
-          <circle cx="-2" cy="-8" r="16.5" mask="url(#crescent)" fill="#06735d" stroke="none" />
-          <path fill="#06735d" stroke="none" d="M10 -21 12 -16 17 -16 13 -13 15 -8 10 -11 5 -8 7 -13 3 -16 8 -16Z" />
-          <text y="20" fill="#06735d" stroke="none" fontSize="9.2">Pakistan</text>
-        </g>
+      <g transform="translate(113 148) rotate(-5) scale(1.36)" stroke="var(--vancouver)">
+        <path d="M-42 -22H42V22H-42Z M-36 -16H36V16H-36Z" />
+        <text y="7" stroke="none" fill="var(--vancouver)" fontSize="20">YVR</text>
       </g>
 
-      <g className="stamp-item" style={{ ['--stamp-delay' as string]: '430ms' }}>
-        <g transform="translate(52 138) rotate(-6)" stroke="#6d3d96">
-          <path d="M-42 -22H42V22H-42Z M-36 -16H36V16H-36Z" />
-          <text y="7" stroke="none" fill="#6d3d96" fontSize="20">YVR</text>
-        </g>
-      </g>
-
-      <g className="stamp-item" style={{ ['--stamp-delay' as string]: '470ms' }}>
-        <g transform="translate(194 138) rotate(3)" stroke="#1b4f9c">
-          <rect x="-68" y="-30" width="136" height="60" rx="4" />
-          <path d="M-60 3H60 M-32 -23V6 M-26 -23V6 M26 -23V6 M32 -23V6 M-59 2Q-42 -5 -29 -21Q0 16 29 -21Q42 -5 59 2" />
-          <text y="22" stroke="none" fill="#1b4f9c" fontSize="13.5" textLength="110" lengthAdjust="spacingAndGlyphs">
-            San Francisco
-          </text>
-        </g>
+      <g transform="translate(289 149) rotate(4) scale(1.25)" stroke="var(--san-francisco)">
+        <rect x="-68" y="-30" width="136" height="60" rx="4" />
+        <path d="M-60 3H60 M-32 -23V6 M-26 -23V6 M26 -23V6 M32 -23V6 M-59 2Q-42 -5 -29 -21Q0 16 29 -21Q42 -5 59 2" />
+        <text y="22" stroke="none" fill="var(--san-francisco)" fontSize="13.5" textLength="110" lengthAdjust="spacingAndGlyphs">
+          San Francisco
+        </text>
       </g>
     </svg>
   );
@@ -105,6 +86,7 @@ function Stamps({ active }: { active: boolean }) {
 
 export function IdentityCard() {
   const [back, setBack] = useState(false);
+  const patternId = useId();
 
   // Direct DOM refs so spring frames update GPU transforms with zero React re-renders
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -118,6 +100,7 @@ export function IdentityCard() {
   const frontGlareRef = useRef<HTMLSpanElement>(null);
   const frontMaskRef = useRef<HTMLSpanElement>(null);
   const frontInnerRef = useRef<HTMLSpanElement>(null);
+  const sceneRef = useRef<SVGGElement>(null);
   const fishFoilRef = useRef<SVGGElement>(null);
   const fishGlintRef = useRef<SVGRectElement>(null);
 
@@ -186,6 +169,12 @@ export function IdentityCard() {
         turnRef.current.style.transform = `rotateY(${flipDeg.toFixed(3)}deg)`;
       }
 
+      // Let the sky move a little farther than the ridge while the fish stays in the foil.
+      if (sceneRef.current) {
+        sceneRef.current.style.setProperty('--sky-x', `${(-x * 7).toFixed(2)}px`);
+        sceneRef.current.style.setProperty('--sky-y', `${(-y * 3).toFixed(2)}px`);
+      }
+
       // Helper to update a face's foil, spectrum, glare, and light-catching hidden lines
       const updateFace = (
         fx: number,
@@ -200,9 +189,7 @@ export function IdentityCard() {
         isFront: boolean
       ) => {
         if (foilWrap) {
-          const baseOpacity = isDark ? 0.12 : 0.12;
-          const activeOpacity = isDark ? 0.62 : 0.56;
-          foilWrap.style.opacity = (baseOpacity + hover * (activeOpacity - baseOpacity)).toFixed(3);
+          foilWrap.style.opacity = (0.05 + hover * 0.17).toFixed(3);
         }
         if (foil) {
           const sx = (fx * -22).toFixed(3);
@@ -215,7 +202,7 @@ export function IdentityCard() {
           spectrum.style.transform = `translate3d(${sx}%, ${sy}%, 0) rotate(${(fx * 6).toFixed(2)}deg)`;
         }
         if (glareWrap) {
-          glareWrap.style.opacity = (hover * (isDark ? 0.55 : 0.42)).toFixed(3);
+          glareWrap.style.opacity = (hover * 0.36).toFixed(3);
         }
         if (glare) {
           glare.style.transform = isDark
@@ -225,8 +212,7 @@ export function IdentityCard() {
 
         // Hidden embroidered security lines revealed by light band (light) or UV torch (dark)
         if (maskEl && innerEl) {
-          const ovdOpacity = reduce ? 0 : isDark ? hover * 1.0 : 0.06 + hover * 0.86;
-          maskEl.style.opacity = ovdOpacity.toFixed(3);
+          maskEl.style.opacity = (hover * 0.42).toFixed(3);
           if (isDark) {
             const tx = fx * cardW * 0.48;
             const ty = fy * cardH * 0.48;
@@ -244,7 +230,7 @@ export function IdentityCard() {
         if (isFront && fishFoilRef.current && fishGlintRef.current) {
           const foilParent = fishFoilRef.current.parentElement;
           if (foilParent) {
-            foilParent.style.opacity = (0.18 + hover * 0.72).toFixed(3);
+            foilParent.style.opacity = (0.18 + hover * 0.56).toFixed(3);
           }
           fishFoilRef.current.style.transform = `translate(${(-fx * 110).toFixed(1)}px, ${(-fy * 65).toFixed(1)}px)`;
           fishGlintRef.current.style.transform = `translate(${(fx * 210).toFixed(1)}px, ${(fy * 80).toFixed(1)}px)`;
@@ -330,6 +316,7 @@ export function IdentityCard() {
       mo.disconnect();
       window.removeEventListener('resize', onResize);
       if (physics.current.rafId) window.cancelAnimationFrame(physics.current.rafId);
+      physics.current.rafId = 0;
     };
   }, []);
 
@@ -403,16 +390,15 @@ export function IdentityCard() {
             {/* FRONT FACE */}
             <span className="pass-face pass-front">
               <span className="pass-surface" />
-              <span className="pass-dark-tint" />
-              <CardEtching fishFoilRef={fishFoilRef} fishGlintRef={fishGlintRef} />
+              <CardEtching sceneRef={sceneRef} fishFoilRef={fishFoilRef} fishGlintRef={fishGlintRef} />
 
               {/* Hidden light-catching embroidered guilloché lines */}
               <span className="ovd-layer">
                 <span ref={frontMaskRef} className="ovd-mask">
                   <span ref={frontInnerRef} className="ovd-inner">
-                    <HiddenSecurityLines />
+                    <HiddenSecurityLines id={patternId} />
                     <span className="ovd-bloom">
-                      <HiddenSecurityLines />
+                      <HiddenSecurityLines id={patternId} copy />
                     </span>
                   </span>
                 </span>
@@ -448,16 +434,15 @@ export function IdentityCard() {
             {/* BACK FACE */}
             <span className="pass-face pass-back">
               <span className="pass-surface" />
-              <span className="pass-dark-tint" />
               <CardEtching back />
 
               {/* Hidden light-catching embroidered lines on back */}
               <span className="ovd-layer">
                 <span ref={backMaskRef} className="ovd-mask">
                   <span ref={backInnerRef} className="ovd-inner">
-                    <HiddenSecurityLines back />
+                    <HiddenSecurityLines id={patternId} copy back />
                     <span className="ovd-bloom">
-                      <HiddenSecurityLines back />
+                      <HiddenSecurityLines id={patternId} copy back />
                     </span>
                   </span>
                 </span>
@@ -474,14 +459,11 @@ export function IdentityCard() {
 
               <span className="pass-edge" />
 
-              <b>Pass</b>
-
-              <Stamps active={back} />
-
               <span className="pass-row">
-                <span>Tallal Mohar</span>
-                <span className="pass-serial">{serial}</span>
+                <b>{PROFILE.name}</b>
+                <span className="pass-serial">Pass {serial}</span>
               </span>
+              <Stamps />
             </span>
           </span>
         </span>

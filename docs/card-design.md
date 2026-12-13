@@ -1,0 +1,7 @@
+# A Vancouver shoreline for the portfolio card
+
+The etched salmon is the focal point. Give it a setting that feels like Tallal’s home in Vancouver. Keep the pine faint behind the fields and leave the reverse clear for the location stamps.
+
+- **A local silhouette.** The [City of Vancouver’s Trout Lake panorama, page 3](https://syc.vancouver.ca/projects/trout-lake-views/engagement-summary-trout-lake-public-views-updates.pdf#page=3) places the Two Sisters on the left of a wider North Shore skyline. Use a pair of peaks as a cue for an original ridge above the water. Let the ridge fade as it approaches the type.
+- **One scene in two lights.** [Neue’s Norwegian Landscapes](https://neue.no/work/norwegian-passports/) uses familiar scenery to evoke belonging. [Design and Architecture Norway](https://doga.no/forbilder-og-eksempler/et-pass-som-viser-hvem-vi-er) shows how the same view changes from daylight to moonlight. Let the site’s theme switch change the sky and its reflection while the shore stays put. Both scenes should read clearly without motion.
+- **Depth in a small space.** In [RETINAA’s account of the Swiss design](https://www.commarts.com/exhibit/switzerland-passport-design), water connects peaks to valleys, and shaded relief gives the terrain depth. Carry the linework from the slopes into the ripples around the fish. Reserve the strongest contrast for the salmon and the lettering.

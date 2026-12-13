@@ -29,7 +29,6 @@
 .pass-turn,
 .pass-face,
 .pass-surface,
-.pass-dark-tint,
 .pass-edge,
 .ovd-layer,
 .pass-foil-wrap,
@@ -46,6 +45,14 @@
 }
 
 .pass-face {
+  --label: #086364;
+  --rule: #14716945;
+  --foil-blend: multiply;
+  --silicon-valley: #125b88;
+  --austin: #99304a;
+  --pakistan: #086448;
+  --vancouver: #673889;
+  --san-francisco: #254e95;
   overflow: hidden;
   isolation: isolate;
   backface-visibility: hidden;
@@ -55,7 +62,7 @@
   justify-content: space-between;
   padding: 5.4cqw 5.8cqw;
   box-sizing: border-box;
-  color: #00424c;
+  color: #073e43;
   text-align: left;
   font: 500 2.85cqw / 1.24 'SFMono-Regular', Menlo, ui-monospace, monospace;
   text-transform: uppercase;
@@ -67,46 +74,46 @@
 }
 
 html[data-theme="dark"] .pass-face {
+  --label: #c0f7ed;
+  --rule: #aff6e86b;
+  --foil-blend: screen;
+  --silicon-valley: #c2ebff;
+  --austin: #ffcfbb;
+  --pakistan: #b3ffcb;
+  --vancouver: #f5d2ff;
+  --san-francisco: #cadfff;
+  color: #f3fffa;
   box-shadow:
     0 0.9cqw 1.6cqw -0.2cqw rgba(0, 0, 0, 0.56),
     0 2.8cqw 4.8cqw -1cqw rgba(0, 0, 0, 0.52),
     0 6cqw 9cqw -2.2cqw rgba(0, 0, 0, 0.45);
 }
 
-/* Luminous seafoam-mint / ice-cyan polycarbonate base matching ikeacrisp palette */
+/* Keep the same sea glass tint on both sides of the pass. */
 .pass-surface {
-  background-image:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0 1px, rgba(0, 66, 76, 0.015) 1px 2px),
-    linear-gradient(116.5deg, rgba(76, 224, 209, 0.36), rgba(76, 224, 209, 0) 57%),
-    radial-gradient(155% 155% at 50% 72%, #dcf7ff 0%, #e7f1f4 58%, #d4e4f4 100%);
+  background:
+    repeating-linear-gradient(0deg, #ffffff18 0 1px, transparent 1px 3px),
+    linear-gradient(120deg, #97e1cf, #d7f6e9 55%, #bce8ed);
 }
 
-/* Dark mode UV-ready polycarbonate tint */
-.pass-dark-tint {
+.pass-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, #ffffff08 0 1px, transparent 1px 3px),
+    linear-gradient(120deg, #187972, #106462 55%, #116276);
   opacity: 0;
-  background: #77aad6;
-  mix-blend-mode: multiply;
-  transition: opacity 220ms ease;
 }
 
-html[data-theme="dark"] .pass-dark-tint {
-  opacity: 0.88;
-}
+html[data-theme="dark"] .pass-surface::after { opacity: 1; }
 
-/* Crisp glass-polycarbonate inner rim bevel */
 .pass-edge {
   z-index: 8;
   box-shadow:
-    inset 0 0 0 1px rgba(14, 96, 120, 0.16),
-    inset 0 1.4px 2px rgba(255, 255, 255, 0.72),
-    inset 0 -1.5px 2px rgba(0, 56, 70, 0.14);
-}
-
-html[data-theme="dark"] .pass-edge {
-  box-shadow:
-    inset 0 0 0 1px rgba(130, 210, 255, 0.2),
-    inset 0 1px 2px rgba(255, 255, 255, 0.26),
-    inset 0 -1.5px 2px rgba(0, 14, 28, 0.45);
+    inset 0 0 0 1px rgba(12, 103, 101, .19),
+    inset 0 1.4px 2px rgba(255, 255, 255, .62),
+    inset 0 -1.5px 2px rgba(0, 56, 70, .18);
 }
 
 /* Base etched / embroidered SVG artwork */
@@ -119,8 +126,18 @@ html[data-theme="dark"] .pass-edge {
 }
 
 .watermark {
-  color: #1c859e;
-  opacity: 0.13;
+  color: #087878;
+  opacity: 0.105;
+}
+
+.coast-sky { transform: translate(var(--sky-x, 0px), var(--sky-y, 0px)); }
+.coast-peaks { transform: translateX(calc(var(--sky-x, 0px) * .42)); }
+.coast-reflection { transform: translateX(var(--sky-x, 0px)); }
+html[data-theme="dark"] .coast-day { opacity: 0; }
+html[data-theme="dark"] .coast-night { opacity: 1; }
+html[data-theme="dark"] .coast-reflection { stroke: #d9faff; }
+@media (prefers-reduced-motion: no-preference) {
+  .pass-surface::after, .coast-day, .coast-night { transition: opacity 220ms ease; }
 }
 
 .emboss-fish {
@@ -134,15 +151,28 @@ html[data-theme="dark"] .pass-edge {
   mix-blend-mode: hard-light;
 }
 
+html[data-theme="dark"] .watermark { color: #a4ffeb; }
+html[data-theme="dark"] .emboss-fish path { stroke: #b8f8ea; }
+html[data-theme="dark"] .fish-foil-overlay { mix-blend-mode: screen; }
+html[data-theme="dark"] .coast-currents { stroke: #98e7e6; opacity: .36; }
+
+/* Keep the glint on the illustration and edges, with a quieter area under the type. */
+.pass-front :is(.ovd-layer, .pass-glare-wrap, .pass-foil-wrap) {
+  --shine: linear-gradient(90deg, #000 28%, #0005 45%, #0005 77%, #000 99%);
+  -webkit-mask-image: var(--shine);
+  mask-image: var(--shine);
+}
+.pass-back :is(.ovd-layer, .pass-glare-wrap, .pass-foil-wrap) {
+  --shine: linear-gradient(90deg, #000a, #0004 20%, #0004 80%, #000b);
+  -webkit-mask-image: var(--shine);
+  mask-image: var(--shine);
+}
+
 /* Hidden OVD embroidered lines — revealed strictly by light band (light) or UV torch (dark) */
 .ovd-layer {
   z-index: 3;
   overflow: hidden;
-  mix-blend-mode: multiply;
-}
-
-html[data-theme="dark"] .ovd-layer {
-  mix-blend-mode: screen;
+  mix-blend-mode: var(--foil-blend);
 }
 
 .ovd-mask {
@@ -227,12 +257,8 @@ html[data-theme="dark"] .ovd-bloom {
 .pass-foil-wrap {
   z-index: 4;
   overflow: hidden;
-  opacity: 0.14;
-  mix-blend-mode: multiply;
-}
-
-html[data-theme="dark"] .pass-foil-wrap {
-  mix-blend-mode: screen;
+  opacity: 0.05;
+  mix-blend-mode: var(--foil-blend);
 }
 
 .pass-foil {
@@ -269,7 +295,7 @@ html[data-theme="dark"] .pass-foil-wrap {
   position: absolute;
   inset: -90%;
   opacity: 0.52;
-  mix-blend-mode: color;
+  mix-blend-mode: var(--foil-blend);
   background-image: linear-gradient(
     224deg,
     rgba(255, 118, 168, 0.56) 6%,
@@ -279,11 +305,6 @@ html[data-theme="dark"] .pass-foil-wrap {
     rgba(164, 118, 255, 0.56) 76%,
     rgba(255, 130, 188, 0.52) 92%
   );
-}
-
-html[data-theme="dark"] .pass-foil-spectrum {
-  mix-blend-mode: screen;
-  opacity: 0.52;
 }
 
 /* Specular polycarbonate surface glare (clean glass sweep without washing out rainbow foil) */
@@ -333,20 +354,16 @@ html[data-theme="dark"] .pass-glare {
     );
 }
 
-/* Card typography (modeled after ikeacrisp crisp security teal + deep marine) */
+/* Card typography */
 .pass-row,
-.fields,
-.pass-back > b {
+.fields {
   position: relative;
   z-index: 7;
-  text-shadow: 0 0.5px 0.4px rgba(255, 255, 255, 0.65);
+  text-shadow: 0 1px 0 #ffffff58;
 }
 
-html[data-theme="dark"] .pass-row,
-html[data-theme="dark"] .fields,
-html[data-theme="dark"] .pass-back > b {
-  color: #092e3b;
-  text-shadow: 0 0.5px 0.6px rgba(210, 242, 255, 0.34);
+html[data-theme="dark"] :is(.pass-row, .fields) {
+  text-shadow: 0 1px 1px #00433f99;
 }
 
 .pass-row {
@@ -354,28 +371,23 @@ html[data-theme="dark"] .pass-back > b {
   align-items: center;
   justify-content: space-between;
   font-size: 2.55cqw;
-  margin-left: 37cqw;
+  padding-bottom: 1.9cqw;
+  border-bottom: 1px solid var(--rule);
 }
+
+.pass-front .pass-row { margin-left: 37cqw; }
 
 .pass-row b {
   font-size: 3.55cqw;
   font-weight: 600;
-  color: #007799;
+  color: var(--label);
   letter-spacing: 0.04em;
 }
 
-html[data-theme="dark"] .pass-row b {
-  color: #094f68;
-}
-
 .pass-serial {
-  color: #4f9aa6;
+  color: var(--label);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
-}
-
-html[data-theme="dark"] .pass-serial {
-  color: #1f5c70;
 }
 
 .fields {
@@ -387,79 +399,36 @@ html[data-theme="dark"] .pass-serial {
   font-size: 3.35cqw;
   font-weight: 600;
   line-height: 1.12;
-  color: #003e48;
 }
 
 .fields small {
   display: block;
-  font-size: 2.18cqw;
+  font-size: 2.3cqw;
   font-weight: 600;
-  color: #007fa3;
+  color: var(--label);
   letter-spacing: 0.045em;
   margin-bottom: 0.42cqw;
 }
 
-html[data-theme="dark"] .fields small {
-  color: #0a5872;
-}
+.fields > span:first-child { font-size: 4.1cqw; letter-spacing: .035em; }
 
-/* Back face */
-.pass-back {
-  transform: rotateY(180deg);
-}
+.pass-back { transform: rotateY(180deg); }
 
-.pass-back > b {
-  font-size: 5.5cqw;
-  font-weight: 600;
-  color: #007294;
-  letter-spacing: 0.09em;
-}
-
-html[data-theme="dark"] .pass-back > b {
-  color: #094961;
-}
-
-.pass-back .pass-row {
-  margin: 0;
-  font-size: 3.1cqw;
-  color: #165e70;
-  letter-spacing: 0.05em;
+.pass-back .pass-row b {
+  margin-left: 12cqw;
+  color: inherit;
 }
 
 .stamps {
   position: absolute;
   z-index: 7;
-  width: 55.5%;
-  right: 5%;
-  top: 10.5%;
+  width: 86%;
+  left: 7%;
+  top: 24%;
   text-transform: none;
   text-anchor: middle;
   font-family: 'SFMono-Regular', Menlo, monospace;
   font-weight: 600;
-  opacity: 0.9;
-}
-
-.stamp-item {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .stamps[data-active="true"] .stamp-item {
-    animation: stamp-settle 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: var(--stamp-delay, 250ms);
-  }
-}
-
-@keyframes stamp-settle {
-  from {
-    opacity: 0;
-    transform: scale(0.88);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
 }
 
 /* Flip ID pill control (aligned with ikeacrisp & AGENTS.md) */
@@ -469,6 +438,12 @@ html[data-theme="dark"] .pass-back > b {
   margin: auto;
   display: grid;
   place-items: center;
+  animation: reveal-flip 180ms ease-out 2s backwards;
+}
+
+@keyframes reveal-flip {
+  from { opacity: 0; visibility: hidden; }
+  to { opacity: 1; visibility: visible; }
 }
 
 .dismiss {

@@ -1,8 +1,11 @@
-import { useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { clickSound } from '../utils/clickSound';
 
 export function ThemeSwitch() {
-  const [dark, setDark] = useState(document.documentElement.dataset.theme === 'dark');
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    setDark(document.documentElement.dataset.theme === 'dark');
+  }, []);
   const thumb = useRef<HTMLSpanElement>(null);
   const drag = useRef<{ id: number; start: number; offset: number; travel: number } | null>(null);
   const moved = useRef(false);
@@ -61,10 +64,11 @@ export function ThemeSwitch() {
       }}>
       <span ref={thumb} className="thumb" aria-hidden="true">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-          {dark ? <path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/> : <>
+          <path className="theme-moon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>
+          <g className="theme-sun">
             <circle cx="12" cy="12" r="4"/>
             {Array.from({ length: 8 }, (_, i) => <path key={i} d="M12 2v2" transform={`rotate(${i * 45} 12 12)`}/>)}
-          </>}
+          </g>
         </svg>
       </span>
     </button>

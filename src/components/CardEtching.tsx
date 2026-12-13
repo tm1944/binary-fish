@@ -1,5 +1,6 @@
 import { useId, type RefObject } from 'react';
 import { Pine } from './Pine';
+import { Coast } from './Coast';
 
 const round = (n: number) => Number(n.toFixed(2));
 
@@ -137,11 +138,14 @@ const hiddenRings = Array.from({ length: 14 }, (_, i) => {
 
 interface CardEtchingProps {
   back?: boolean;
+  sceneRef?: RefObject<SVGGElement | null>;
   fishFoilRef?: RefObject<SVGGElement | null>;
   fishGlintRef?: RefObject<SVGRectElement | null>;
 }
 
-export function CardEtching({ back = false, fishFoilRef, fishGlintRef }: CardEtchingProps) {
+const salmonPose = 'translate(12 126) scale(1.06) rotate(-10 90 56)';
+
+export function CardEtching({ back = false, sceneRef, fishFoilRef, fishGlintRef }: CardEtchingProps) {
   const uid = useId();
   const fishMaskId = `${uid}-fish-mask`;
   const foilGradId = `${uid}-fish-foil`;
@@ -187,7 +191,7 @@ export function CardEtching({ back = false, fishFoilRef, fishGlintRef }: CardEtc
         </linearGradient>
         {!back && (
           <mask id={fishMaskId} maskUnits="userSpaceOnUse" x="0" y="0" width="510" height="300">
-            <g transform="translate(18 92) scale(1.06) rotate(-14 90 56)" stroke="#fff" strokeLinecap="round" fill="none">
+            <g transform={salmonPose} stroke="#fff" strokeLinecap="round" fill="none">
               <path d={fishFilaments} strokeWidth="1.25" />
               <path d="M48 26 Q70 55 48 86" strokeWidth="2.1" />
             </g>
@@ -195,39 +199,29 @@ export function CardEtching({ back = false, fishFoilRef, fishGlintRef }: CardEtc
         )}
       </defs>
 
-      {/* Base multi-color security & embroidered guilloché artwork (mirrored on back) */}
-      <g transform={back ? 'translate(510 0) scale(-1 1)' : undefined} opacity={back ? 0.62 : 1}>
-        {/* Corner & edge isometric emerald ridges */}
-        <path d={emeraldRidges} stroke="#11bf98" strokeWidth="0.95" opacity="0.46" strokeLinejoin="round" />
-
-        {/* Sweeping rose-coral & sky-cyan security ribbons */}
-        <path d={roseRibbon} stroke={`url(#${roseGradId})`} strokeWidth="1.15" opacity="0.42" />
-        <path d={cyanRibbon} stroke="#3db8e8" strokeWidth="1.05" opacity="0.34" />
-
-        {/* Woven periwinkle-indigo chevron bands (top-left & bottom-right) */}
-        <path d={topLeftChevron} stroke={`url(#${chevronGradId})`} strokeWidth="1.15" opacity="0.56" />
-        <path d={bottomRightChevron} stroke={`url(#${chevronGradId})`} strokeWidth="1.2" opacity="0.6" />
-
-        {/* Left vertical security thread */}
-        <path d={leftSecurityThread} stroke={`url(#${threadGradId})`} strokeWidth="1.05" opacity="0.52" />
-
-        {/* Faint Pacific Northwest pine behind the fields */}
-        {!back && (
-          <g className="watermark" transform="translate(168 6) scale(1.8 1.68)">
+      {back ? (
+        <g transform="translate(510 0) scale(-1 1)" opacity=".17">
+          <path d={emeraldRidges} stroke="#11bf98" strokeWidth=".95" opacity=".46" strokeLinejoin="round" />
+          <path d={roseRibbon} stroke={`url(#${roseGradId})`} strokeWidth="1.15" opacity=".42" />
+          <path d={cyanRibbon} stroke="#3db8e8" strokeWidth="1.05" opacity=".34" />
+          <path d={topLeftChevron} stroke={`url(#${chevronGradId})`} strokeWidth="1.15" opacity=".56" />
+          <path d={bottomRightChevron} stroke={`url(#${chevronGradId})`} strokeWidth="1.2" opacity=".6" />
+          <path d={leftSecurityThread} stroke={`url(#${threadGradId})`} strokeWidth="1.05" opacity=".52" />
+        </g>
+      ) : (
+        <>
+          <Coast sceneRef={sceneRef} />
+          <g className="watermark" transform="translate(282 2) scale(1.67 1.84)">
             <Pine />
           </g>
-        )}
-
-        {/* Fine spirograph security medallion behind the fish */}
-        {!back && (
-          <g opacity="0.36">
-            <path d={rosettePath} stroke="#1996b5" strokeWidth="0.65" />
+          <g transform="translate(0 32)" opacity=".24">
+            <path d={rosettePath} stroke="#1996b5" strokeWidth=".65" />
             {Array.from({ length: 14 }, (_, i) => (
-              <circle key={i} cx="108" cy="152" r={16 + i * 4.5} stroke="#2388a8" strokeWidth="0.5" opacity="0.42" />
+              <circle key={i} cx="108" cy="152" r={16 + i * 4.5} stroke="#2388a8" strokeWidth=".5" opacity=".42" />
             ))}
           </g>
-        )}
-      </g>
+        </>
+      )}
 
       {/* Subtle micro-scratches visible at rest */}
       <path className="etch-scratches" d={surfaceScratches} stroke="#0a3948" strokeWidth="0.55" strokeLinecap="round" opacity="0.1" />
@@ -235,9 +229,9 @@ export function CardEtching({ back = false, fishFoilRef, fishGlintRef }: CardEtc
       {/* Front embossed hero salmon with metallic moving foil */}
       {!back && (
         <>
-          <g className="emboss-fish" transform="translate(18 92) scale(1.06) rotate(-14 90 56)" fill="none" strokeLinecap="round">
-            <path d={fishFilaments} stroke="#0c4252" strokeWidth="1.05" />
-            <path d="M48 26 Q70 55 48 86" stroke="#0b3a48" strokeWidth="1.85" />
+          <g className="emboss-fish" transform={salmonPose} fill="none" strokeLinecap="round">
+            <path d={fishFilaments} stroke="#064955" strokeWidth="1.05" />
+            <path d="M48 26 Q70 55 48 86" stroke="#064955" strokeWidth="1.85" />
             <circle cx="32" cy="48" r="6.2" fill="#e5f8fc" stroke="#0c4252" strokeWidth="0.9" />
             <circle cx="32" cy="48" r="3.4" fill="#ee5a32" stroke="none" />
           </g>
@@ -251,11 +245,11 @@ export function CardEtching({ back = false, fishFoilRef, fishGlintRef }: CardEtc
         </>
       )}
 
-      {/* Etched fish mark on back left */}
+      {/* A miniature of the front engraving beside the name on the reverse. */}
       {back && (
-        <g className="emboss-fish" transform="translate(22 98) scale(.88) rotate(-14 90 56)" fill="none" strokeLinecap="round" opacity="0.72">
-          <path d={fishFilaments} stroke="#0c4252" strokeWidth="1.05" />
-          <path d="M48 26 Q70 55 48 86" stroke="#0b3a48" strokeWidth="1.7" />
+        <g className="emboss-fish" transform="translate(29 22) scale(.29) rotate(-10 90 56)" fill="none" strokeLinecap="round" opacity=".95">
+          <path d={fishFilaments} stroke="#064955" strokeWidth="1.05" />
+          <path d="M48 26 Q70 55 48 86" stroke="#064955" strokeWidth="1.7" />
           <circle cx="32" cy="48" r="5.6" fill="#e5f8fc" stroke="#0c4252" strokeWidth="0.85" />
           <circle cx="32" cy="48" r="3" fill="#ee5a32" stroke="none" />
         </g>
@@ -267,10 +261,17 @@ export function CardEtching({ back = false, fishFoilRef, fishGlintRef }: CardEtc
 // Hidden light-catching embroidered / holographic security pattern.
 // Revealed strictly inside the sweeping diagonal light band (light mode)
 // or cursor-following UV torch (dark mode).
-export function HiddenSecurityLines({ back = false }: { back?: boolean }) {
-  const uid = useId();
-  const spectrumId = `${uid}-spectrum`;
-  const spectrumAltId = `${uid}-spectrum-alt`;
+export function HiddenSecurityLines({ id, back, copy }: { id: string; back?: boolean; copy?: boolean }) {
+  // Share the same etched paths across the two faces and their glow layers.
+  if (copy) {
+    return (
+      <svg className="ovd-svg" viewBox="0 0 510 300" fill="none" aria-hidden="true">
+        <use href={`#${id}`} transform={back ? 'translate(510 0) scale(-1 1)' : undefined} />
+      </svg>
+    );
+  }
+  const spectrumId = `${id}-spectrum`;
+  const spectrumAltId = `${id}-spectrum-alt`;
 
   return (
     <svg className="ovd-svg" viewBox="0 0 510 300" fill="none" aria-hidden="true">
@@ -293,7 +294,7 @@ export function HiddenSecurityLines({ back = false }: { back?: boolean }) {
         </linearGradient>
       </defs>
 
-      <g transform={back ? 'translate(510 0) scale(-1 1)' : undefined}>
+      <g id={id}>
         {/* Fine embroidered crosshatch background filigree */}
         <path d={hiddenEmbroideryGrid} stroke={`url(#${spectrumAltId})`} strokeWidth="0.55" opacity="0.48" />
 
@@ -301,7 +302,7 @@ export function HiddenSecurityLines({ back = false }: { back?: boolean }) {
         <path d={hiddenGuillocheWaves} stroke={`url(#${spectrumId})`} strokeWidth="1.05" opacity="0.96" />
 
         {/* Concentric embroidered security rings around emblem */}
-        <path d={hiddenRings} stroke={`url(#${spectrumAltId})`} strokeWidth="0.85" opacity="0.82" />
+        <path transform="translate(0 32)" d={hiddenRings} stroke={`url(#${spectrumAltId})`} strokeWidth="0.85" opacity="0.82" />
 
         {/* Highlighted security chevrons & ridges catching prismatic light */}
         <path d={topLeftChevron} stroke={`url(#${spectrumId})`} strokeWidth="1.15" opacity="0.82" />
@@ -309,7 +310,7 @@ export function HiddenSecurityLines({ back = false }: { back?: boolean }) {
         <path d={emeraldRidges} stroke={`url(#${spectrumId})`} strokeWidth="1" opacity="0.78" />
 
         {/* Glowing hidden pine needles */}
-        <g transform="translate(168 6) scale(1.8 1.68)" style={{ color: '#0ec4a2' }} opacity="0.45">
+        <g transform="translate(282 2) scale(1.67 1.84)" style={{ color: '#0ec4a2' }} opacity="0.45">
           <Pine />
         </g>
 

@@ -1,10 +1,14 @@
 import React from 'react';
-import ReactDOM from 'react-dom/client';
+import { hydrateRoot } from 'react-dom/client';
 import { App } from './App';
+import { projectPath, projects } from './playground/projects';
 import './styles/index.css';
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const pathname = window.location.pathname.replace(/\/index\.html$/, '/');
+const project = projects.find(p => projectPath(p) === pathname);
+
+hydrateRoot(document.getElementById('root')!,
   <React.StrictMode>
-    <App />
+    <App project={project} />
   </React.StrictMode>
 );

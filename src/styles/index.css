@@ -1,7 +1,12 @@
+@import './playground.css';
+
 html {
   --ink: #242421;
   --paper: #fff;
   --muted: #686865;
+  --surface: #f6f6f4;
+  --accent: #006d73;
+  --measure: 66ch;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -11,12 +16,14 @@ html[data-theme="dark"] {
   --ink: #e9e9e6;
   --paper: #131414;
   --muted: #aeaeab;
+  --surface: #202121;
+  --accent: #75d9cd;
 }
 body {
   margin: 0;
   color: var(--ink);
   background: var(--paper);
-  font: 400 17px/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: 400 17px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
   letter-spacing: -0.015em;
 }
 
@@ -32,7 +39,7 @@ nav, footer {
 
 nav { justify-content: flex-end; align-items: center; }
 bdi[lang="ur"] { font-size: 1.22em; line-height: 1; }
-main > p + p, #experience ~ p + p { margin-top: 12px; }
+main > p + p, #experience ~ p + p, .study > p + p { margin-top: 12px; }
 #experience ~ p strong { font-weight: 600; }
 .name { font-weight: 600; }
 
@@ -44,20 +51,29 @@ a {
 }
 
 nav a { text-decoration: none; }
-main a:not(.book):not(.team-mention):hover,
-main a:not(.book):not(.team-mention):focus-visible { text-decoration: underline; }
+main a:not(.team-mention):is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 
 main {
-  width: min(88%, 560px);
+  width: min(88%, 560px, var(--measure));
   margin: clamp(38px, 7vh, 88px) auto 72px;
 }
 
 p, ul { margin: 0; padding: 0; }
-h1, footer {
+:where(main > section, .study) > h2, footer {
   margin: 44px 0 14px;
   color: var(--muted);
   font-size: 15px;
   font-weight: 400;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 li { list-style: none; }
@@ -69,7 +85,7 @@ li + li { margin-top: 14px; }
   nav { font-size: 14px; gap: clamp(9px, 3.7vw, 20px); }
 }
 
-/* ── Sports team pure-letter macOS Dock wave + floating official logos ─── */
+/* Team links and illustrations */
 .team-mention {
   position: relative;
   display: inline-block;
@@ -142,94 +158,135 @@ html[data-theme="dark"] .team-mention[data-team="bears"] {
   --team-accent: #FF6B2B;
 }
 
-/* Hover / focus: letters themselves color up & optically bolden — NO box/div around text */
-.team-mention:focus-visible .team-words {
-  text-decoration-color: transparent;
-}
+.interests > span { white-space: nowrap; }
 
-.team-mention:focus-visible .team-char-primary {
-  color: var(--team-primary);
-  text-shadow: 0.42px 0 0 currentColor, -0.42px 0 0 currentColor, 0 0.2px 0 currentColor;
-}
-
-.team-mention:focus-visible .team-char-accent {
-  color: var(--team-accent);
-  text-shadow: 0.42px 0 0 currentColor, -0.42px 0 0 currentColor, 0 0.2px 0 currentColor;
-}
-
-/* Pure transparent official team logo floating directly above the wave (no circle/pill div) */
-.team-crest {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 10px);
-  z-index: 25;
+/* Two loose paper cutouts float above the page without changing the reading column. */
+.team-aside {
+  --size: min(37vw, 48vh, 540px);
+  --inset: max(2vw, 50% - var(--size) - 180px);
+  --line-y: var(--sticker-y, 50%);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 20;
   pointer-events: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  user-select: none;
   opacity: 0;
-  transform-origin: bottom center;
-  transform: translate(-50%, 8px) scale(0.9);
-  transition:
-    opacity 160ms var(--ease-out),
-    transform 180ms var(--ease-out);
+  visibility: hidden;
 }
-
-.team-logo {
+.team-sticker {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  transform: rotate(var(--tilt));
+}
+.team-sticker-right {
+  --travel: 54vw;
+  --spin: 15deg;
+  --tilt: 5deg;
+  --delay: 0ms;
+  right: var(--inset);
+  top: clamp(16px, var(--line-y) - var(--size) - 16px, 100% - 1.47 * var(--size) - 16px);
+}
+.team-sticker-left {
+  --travel: -54vw;
+  --spin: -15deg;
+  --tilt: -6deg;
+  --delay: 55ms;
+  left: var(--inset);
+  top: clamp(.47 * var(--size) + 16px, var(--line-y) - .12 * var(--size), 100% - var(--size) - 16px);
+}
+.team-aside[data-team="sixers"] .team-sticker-left {
+  --tilt: 4deg;
+  top: clamp(.47 * var(--size) + 16px, var(--line-y) + 12px, 100% - var(--size) - 16px);
+}
+.team-player {
   display: block;
-  width: 38px;
-  height: 38px;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.16));
+  filter:
+    drop-shadow(2px 1px 0 #fff) drop-shadow(-2px 1px 0 #fff) drop-shadow(0 -2px 0 #fff)
+    drop-shadow(0 2px 1px #24170938) drop-shadow(0 10px 10px #291b1026);
 }
-
+.team-logo {
+  position: absolute;
+  top: 1%;
+  right: 2%;
+  width: 23%;
+  height: 23%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 1px #24170936) drop-shadow(0 4px 6px #24170926);
+}
+.team-sticker-left .team-logo { left: 2%; right: auto; }
+.team-aside[data-team="bears"] .team-logo { top: -3%; }
 html[data-theme="dark"] .team-logo {
   filter:
-    drop-shadow(0 0 1.2px rgba(255, 255, 255, 0.85))
-    drop-shadow(0 5px 14px rgba(0, 0, 0, 0.55));
+    drop-shadow(1.5px 1px 0 #fff) drop-shadow(-1.5px 1px 0 #fff) drop-shadow(0 -2px 0 #fff)
+    drop-shadow(0 5px 14px #0009);
+}
+.team-hint {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--paper);
+  background: var(--ink);
+  padding: 4px 10px;
+  border-radius: 16px;
 }
 
-.team-mention:focus-visible .team-crest {
-  opacity: 1;
-  transform: translate(-50%, 0) scale(1);
-  transition:
-    opacity 190ms var(--ease-out),
-    transform 240ms cubic-bezier(0.22, 1.35, 0.36, 1);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .team-mention:hover {
-    z-index: 25;
+@media (max-width: 760px) {
+  .team-aside { --size: min(55vw, 40vh); --inset: 3vw; }
+  .team-sticker-right {
+    --travel: 65vw;
+    top: clamp(12px, var(--line-y) - var(--size) - 24px, 100% - 2 * var(--size) - 24px);
   }
-  .team-mention:hover .team-words {
-    text-decoration-color: transparent;
+  .team-sticker-left, .team-aside[data-team="sixers"] .team-sticker-left {
+    --travel: -65vw;
+    top: clamp(var(--size) + 24px, var(--line-y) + 28px, 100% - var(--size) - 12px);
   }
-  .team-mention:hover .team-char-primary {
-    color: var(--team-primary);
-    text-shadow: 0.45px 0 0 currentColor, -0.45px 0 0 currentColor, 0 0.2px 0 currentColor;
+  .team-mention[data-stack="above"] + .team-aside .team-sticker-right {
+    top: max(12px, var(--line-y) - var(--size) * 1.62 - 44px);
   }
-  .team-mention:hover .team-char-accent {
-    color: var(--team-accent);
-    text-shadow: 0.45px 0 0 currentColor, -0.45px 0 0 currentColor, 0 0.2px 0 currentColor;
+  .team-mention[data-stack="above"] + .team-aside .team-sticker-left {
+    top: max(12px, var(--line-y) - var(--size) - 44px);
   }
-  .team-mention:hover .team-crest {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1);
-    transition:
-      opacity 190ms var(--ease-out),
-      transform 240ms cubic-bezier(0.22, 1.35, 0.36, 1);
+  .team-mention[data-stack="below"] + .team-aside .team-sticker-right {
+    top: min(100% - var(--size) - 12px, var(--line-y) + 44px);
+  }
+  .team-mention[data-stack="below"] + .team-aside .team-sticker-left {
+    top: min(100% - var(--size) - 12px, var(--line-y) + var(--size) * .62 + 44px);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .team-crest {
-    transform: translate(-50%, 0) scale(1);
-    transition: opacity 160ms ease;
+.team-mention[data-active] { z-index: 21; }
+.team-mention[data-active] .team-words { text-decoration-color: transparent; }
+.team-mention[data-active] .team-char-primary { color: var(--team-primary); }
+.team-mention[data-active] .team-char-accent { color: var(--team-accent); }
+.team-mention[data-active="pointer"] .team-char { text-shadow: .25px 0 currentColor, -.25px 0 currentColor; }
+.team-mention[data-active] + .team-aside { visibility: visible; opacity: 1; }
+
+/* A previously tabbed link can still have focus when the pointer moves. */
+.interests:has([data-active="pointer"]) [data-active="keyboard"] + .team-aside {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .team-aside { transition: opacity 140ms ease-out, visibility 0s linear 190ms; }
+  .team-sticker {
+    transform: translate3d(var(--travel), 0, 0) rotate(var(--spin));
+    transition: transform 190ms var(--ease-in-out);
   }
-  .team-mention:hover .team-crest,
-  .team-mention:focus-visible .team-crest {
-    transition: opacity 160ms ease;
+  .team-mention[data-active] + .team-aside { transition-delay: 0s; }
+  .team-mention[data-active] + .team-aside .team-sticker {
+    transform: rotate(var(--tilt));
+    transition: transform 380ms var(--ease-out) var(--delay);
   }
+  .team-mention[data-active="keyboard"] + .team-aside,
+  .team-mention[data-active="keyboard"] + .team-aside .team-sticker { transition: none; }
 }
 
 /* ── Header Contact copy-to-clipboard + fading highlight ────────────────── */
@@ -628,7 +685,7 @@ nav a:focus-visible span { text-decoration: underline; }
   background: #dededa;
   box-shadow: inset 0 1px 3px #0003, inset 0 0 0 1px #0001;
 }
-.theme[aria-checked=true]::before { background: #56585f; }
+html[data-theme="dark"] .theme::before { background: #56585f; }
 .thumb {
   position: absolute;
   inset: 8px auto auto 0;
@@ -649,7 +706,9 @@ nav a:focus-visible span { text-decoration: underline; }
   box-shadow: 0 1px 3px #0004, 0 0 0 1px #0001;
 }
 .thumb svg { position: relative; }
-.theme[aria-checked=true] .thumb { transform: translateX(22px); }
+html:not([data-theme="dark"]) .theme-moon,
+html[data-theme="dark"] .theme-sun { display: none; }
+html[data-theme="dark"] .thumb { transform: translateX(22px); }
 .theme:active { cursor: grabbing; }
 .dismiss:hover { border-color: currentColor; }
 @media (prefers-reduced-motion: no-preference) {

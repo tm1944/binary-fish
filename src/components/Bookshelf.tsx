@@ -50,7 +50,7 @@ export function Bookshelf() {
                 >
                   <span className="book-stage">
                     <span className="spine" aria-hidden="true">{book.title}</span>
-                    <img className="cover" src={book.cover} alt="" />
+                    <img className="cover" src={book.cover} alt="" loading="lazy" decoding="async" />
                   </span>
                 </button>
               ))}
@@ -75,7 +75,7 @@ export function Bookshelf() {
           >
             ×
           </button>
-          <img src={reading.cover} alt={`Cover of ${reading.title}`} />
+          <img src={reading.cover} alt={`Cover of ${reading.title}`} loading="lazy" />
           <div>
             <h2 id="book-title">{reading.title}</h2>
             <p>{reading.author}</p>

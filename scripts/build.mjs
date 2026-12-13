@@ -1,6 +1,7 @@
 import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 import http from 'node:http';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 
 const isDev = process.argv.includes('--dev');
@@ -9,6 +10,7 @@ const rootDir = process.cwd();
 const distDir = path.join(rootDir, 'dist');
 const assetsDir = path.join(distDir, 'assets');
 const publicDir = path.join(rootDir, 'public');
+const require = createRequire(import.meta.url);
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -17,9 +19,12 @@ const MIME_TYPES = {
   '.pdf': 'application/pdf',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.jpg': 'image/jpeg',
   '.ico': 'image/x-icon',
   '.json': 'application/json',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
   '.woff2': 'font/woff2',
 };
 
@@ -29,20 +34,44 @@ function copyPublicAssets() {
   fs.cpSync(publicDir, distDir, { recursive: true });
 }
 
-function writeIndexHtml(entryJsRel, entryCssRel) {
-  fs.mkdirSync(distDir, { recursive: true });
+async function writePages(entryJsRel, entryCssRel) {
+  // Render the same React components to static HTML for GitHub Pages and link crawlers.
+  const renderer = path.join(rootDir, 'node_modules/.cache/portfolio-render.cjs');
+  await esbuild.build({
+    entryPoints: ['scripts/render.tsx'],
+    platform: 'node',
+    bundle: true,
+    packages: 'external',
+    loader: { '.css': 'empty' },
+    outfile: renderer,
+  });
+  delete require.cache[renderer];
+  const { renderPages } = require(renderer);
+  const origin = 'https://' + fs.readFileSync(path.join(publicDir, 'CNAME'), 'utf8').trim();
   const srcHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const styleLink = entryCssRel
     ? `    <link rel="stylesheet" href="/${entryCssRel}" />\n`
     : '';
 
-  const builtHtml = srcHtml
+  const template = srcHtml
     .replace('  </head>', `${styleLink}  </head>`)
     .replace(
       '<script type="module" src="/src/main.tsx"></script>',
       `<script type="module" src="/${entryJsRel}"></script>`
     );
-  fs.writeFileSync(path.join(distDir, 'index.html'), builtHtml, 'utf8');
+  const pages = renderPages(origin);
+  for (const { pathname, head, content } of pages) {
+    const directory = path.join(distDir, pathname);
+    fs.mkdirSync(directory, { recursive: true });
+    const html = template
+      .replace('<!-- page metadata -->', () => head)
+      .replace('<!-- page content -->', () => content);
+    fs.writeFileSync(path.join(directory, 'index.html'), html);
+  }
+  const urls = pages.map(({ pathname }) => `  <url><loc>${origin}${pathname}</loc></url>`);
+  fs.writeFileSync(path.join(distDir, 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+  fs.writeFileSync(path.join(distDir, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
 }
 
 function syncFromMetafile(metafile) {
@@ -63,7 +92,7 @@ function syncFromMetafile(metafile) {
   }
 
   copyPublicAssets();
-  writeIndexHtml(entryJsRel, entryCssRel);
+  return writePages(entryJsRel, entryCssRel);
 }
 
 const buildOptions = {
@@ -92,7 +121,7 @@ const buildOptions = {
       setup(build) {
         build.onEnd((result) => {
           if (result.errors.length === 0 && result.metafile) {
-            syncFromMetafile(result.metafile);
+            return syncFromMetafile(result.metafile);
           }
         });
       },
@@ -103,14 +132,18 @@ const buildOptions = {
 function startServer(port = 5173) {
   const server = http.createServer((req, res) => {
     const reqUrl = new URL(req.url || '/', `http://127.0.0.1:${port}`);
-    const decodedPath = decodeURIComponent(reqUrl.pathname);
-    let filePath = path.join(
-      distDir,
-      decodedPath === '/' ? 'index.html' : decodedPath
-    );
-
-    if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-      filePath = path.join(distDir, 'index.html');
+    const decodedPath = path.normalize(decodeURIComponent(reqUrl.pathname));
+    const filePath = path.join(distDir, decodedPath, decodedPath.endsWith('/') ? 'index.html' : '');
+    const stat = fs.statSync(filePath, { throwIfNoEntry: false });
+    if (!stat) {
+      res.writeHead(404);
+      res.end('Not found');
+      return;
+    }
+    if (stat.isDirectory()) {
+      res.writeHead(301, { Location: reqUrl.pathname + '/' + reqUrl.search });
+      res.end();
+      return;
     }
 
     const ext = path.extname(filePath);
